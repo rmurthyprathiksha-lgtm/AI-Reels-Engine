@@ -68,14 +68,15 @@ def check(yt):
         v = (yt.get("videos", part="status", id=e["video"]).get("items") or [{}])[0].get("status", {}).get("privacyStatus"); log("youtube_ok", video=e["video"], story=e["story"], privacy=v or "gone")
         if v == "public": print("NOW PUBLIC ON YOUTUBE", e["story"], e["link"])
         else: log("error", where="youtube", what=f"{e['story']}: scheduled Short is {v or 'gone'}"); print("CHECK THIS SHORT IN YOUTUBE STUDIO: it should be public but is", v or "gone")
-def run():
+def run(only=None):
+    """Sends what is waiting, or only this one story (the cloud, which has no records of its own and so always looks on the channel first)."""
     import publish
     if not cfg.get("youtube_channel"): return
     if paused():
         for e in ledger("youtube"):
             if e.get("publish_at") and dt.datetime.fromisoformat(e["publish_at"]) > now(): print("STILL SCHEDULED: YouTube itself publishes", e["story"], "at", e["publish_at"][:16], "unless the owner deletes it in YouTube Studio")
         return print("PAUSED: nothing sent to YouTube")
-    todo = waiting(); yt = None
+    todo = [only] if only else waiting(); yt = None
     if live() and not keys(): return print("YOUTUBE NOT CONNECTED: run connect_youtube.py. Waiting:", ", ".join(todo)) if todo else None
     if live() and any(e.get("publish_at") for e in ledger("youtube")): yt = YT(); check(yt)
     if not todo: return print("YouTube: nothing new to send")
@@ -84,8 +85,8 @@ def run():
         title, text = words(sid); at = slot(); at = at if at and at - now() > dt.timedelta(minutes=20) and sid not in {e["story"] for e in ledger("posted")} else None  # too close, or already on Instagram: publish now
         when = f"at {at:%H:%M}" if at else "right away"
         if not live(): print(f"PRACTICE MODE, not sent to YouTube. Would post as a Short {when}: {title}"); continue
-        yt = yt or YT(); tried = [e for e in ledger("youtube_sending") if e["story"] == sid]; vid = yt.find(title, tried[0]["at"]) if tried else None; link = "https://www.youtube.com/shorts/"
-        if vid: log("youtube", story=sid, video=vid, link=link + vid, recovered=True, publish_at=tried[-1].get("publish_at")); print("YouTube: the last attempt had arrived, now recorded:", link + vid); continue
+        yt = yt or YT(); tried = [e for e in ledger("youtube_sending") if e["story"] == sid]; vid = yt.find(title, tried[0]["at"] if tried else (now() - dt.timedelta(days=3)).isoformat()) if tried or only else None; link = "https://www.youtube.com/shorts/"
+        if vid: log("youtube", story=sid, video=vid, link=link + vid, recovered=True, publish_at=(tried or [{}])[-1].get("publish_at")); print("YouTube: the last attempt had arrived, now recorded:", link + vid); continue
         body = {"snippet": {"title": title, "description": text, "categoryId": "28", "defaultLanguage": "en"}, "status": {"privacyStatus": "private" if at else "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True}}; pub = at and at.isoformat()
         if at: body["status"]["publishAt"] = at.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")  # YouTube publishes it by itself, even if this PC is off
         log("youtube_sending", story=sid, publish_at=pub); v = yt.upload(f"{STORIES}/{sid}/reel.mp4", body); st = v.get("status", {}); log("youtube", story=sid, video=v["id"], link=link + v["id"], privacy=st.get("privacyStatus"), label=st.get("containsSyntheticMedia"), publish_at=pub); print("SCHEDULED ON YOUTUBE" if at else "ON YOUTUBE", sid, when, link + v["id"])

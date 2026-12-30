@@ -1,5 +1,5 @@
 """Downloads the two free voice models (about 1.1 GB) into models/ and checks each file against its known fingerprint.   python get_models.py"""
-import hashlib, os, urllib.request
+import hashlib, os, sys, urllib.request
 H = os.path.dirname(os.path.abspath(__file__)); K = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/"; C = "https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX/resolve/d21799bd0354adb85e348b8a0442a8405110a2cf/"
 F = {
     "chatterbox/config.json": "6b52ed838c3bc347ef519659d82fbd35b9ee805fc7a6da92fc46bc58dfa08770",
@@ -24,6 +24,7 @@ def sha(p):
         for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
     return h.hexdigest()
 for name, want in F.items():
+    if "stock" in sys.argv and name.startswith("chatterbox/"): continue  # only the ready made voice
     p = f"{H}/models/{name}"
     if os.path.exists(p) and sha(p) == want: print("ok  ", name); continue
     os.makedirs(os.path.dirname(p), exist_ok=True); print("get ", name); urllib.request.urlretrieve(C + name.removeprefix("chatterbox/") if name.startswith("chatterbox/") else K + name, p + ".part")

@@ -39,6 +39,10 @@ if facts.get("evergreen") is not True:
     d = dt.date.fromisoformat(facts["news_date"]); need((now().date() - d).days <= 4, f"news is from {d}, too old to post as news")
 for e in ledger("posted"): need(e.get("story") != sid and not (set(e.get("urls", [])) & {s["url"] for s in src.values()}), f"already covered in {e.get('story')}")
 
+import glob
+for p in glob.glob(f"{STORIES}/*/posted.json"):  # what the cloud posted
+    o = os.path.basename(os.path.dirname(p)); need(o == sid or not ({s["url"] for s in load(f"{os.path.dirname(p)}/facts.json", {"sources": []})["sources"]} & {s["url"] for s in src.values()}), f"already covered in {o}")
+
 # 3. words we never post
 all_text = script + "\n" + cap
 need(not re.search(r"[\u2013\u2014]|\s-\s", all_text), "dash in the script or caption"); need(re.search(r"AI generated", cap, re.I), "caption does not say it is AI generated"); need(any(s["publisher"].lower() in cap.lower() for s in facts["sources"]), "caption does not name a source")

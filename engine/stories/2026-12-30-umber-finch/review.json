@@ -1,0 +1,7 @@
+{
+ "verdict": "pass",
+ "summary": "Script passed after 3 corrections; caption wording for the shared account rechecked",
+ "at": "2026-12-30T21:28:41+01:00",
+ "script_sha": "6e0ba844c4fe554f00428b32ac4fa3f86b34ece1ca184e24e1832b6cefaf1585",
+ "caption_sha": "14f5dcaafc9945abc3577b30e6bc9eed53ad1f72eeb0099148171f4f3a18a78f"
+}

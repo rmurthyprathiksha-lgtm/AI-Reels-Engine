@@ -1,0 +1,7 @@
+{
+ "verdict": "pass",
+ "summary": "Fixed: two robots did the factory run, 200 tasks are in new places and credited to the model, laundry claim credited to Xiaomi; rechecked",
+ "at": "2026-12-31T00:33:31+01:00",
+ "script_sha": "ec235c41d138950b51fe04743845b738ef801d3a66e097b3ca350b445f263fc5",
+ "caption_sha": "9cd316c48d4cc9da97a9c127bbf83b3c868258a1a07250a306aedf0d4060b777"
+}
