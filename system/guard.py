@@ -3,7 +3,7 @@
 Private words, one per line, live in system/private_words.txt, which is never uploaded."""
 import math, os, re, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); Z = "0" * 40
-KEYS = {"Meta token": r"EAA[A-Za-z0-9]{30,}|IG(QV|AA)[A-Za-z0-9_-]{30,}", "GitHub token": r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}", "AI service key": r"sk-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}", "Google key": r"AIza[A-Za-z0-9_-]{30,}", "AWS key": r"\bA(KIA|SIA)[A-Z0-9]{16}\b", "Slack token": r"xox[abprs]-[A-Za-z0-9-]{10,}", "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY", "login inside a link": r"https?://[^\s/:@\"'{}]+:[^\s/@\"'{}]+@", "written out secret": r"(?i)(secret|token|password|passwd|api_?key)[\"']?\s*[:=]\s*[\"']?(?=[A-Za-z0-9_\-]*\d)[A-Za-z0-9_\-]{20,}"}
+KEYS = {"Meta token": r"EAA[A-Za-z0-9]{30,}|IG(QV|AA)[A-Za-z0-9_-]{30,}", "GitHub token": r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}", "AI service key": r"sk-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}", "Google key": r"AIza[A-Za-z0-9_-]{30,}|GOCSPX-[A-Za-z0-9_-]{20,}|ya29\.[A-Za-z0-9_-]{30,}|1//0[A-Za-z0-9_-]{30,}", "AWS key": r"\bA(KIA|SIA)[A-Z0-9]{16}\b", "Slack token": r"xox[abprs]-[A-Za-z0-9-]{10,}", "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY", "login inside a link": r"https?://[^\s/:@\"'{}]+:[^\s/@\"'{}]+@", "written out secret": r"(?i)(secret|token|password|passwd|api_?key)[\"']?\s*[:=]\s*[\"']?(?=[A-Za-z0-9_\-]*\d)[A-Za-z0-9_\-]{20,}"}
 FILES = re.compile(r"(^|/)(secrets?\.env|[^/]*\.env|config\.json|PRIVATE\.md|private_words\.txt|ledger\.jsonl|stats\.jsonl|inbox\.json|replies\.json|reach_posts\.json|drafts\.json|id_rsa[^/]*|[^/]*\.(pem|key|pfx|p12|m4a|mp3|wav|mp4|mov))$", re.I); OK = re.compile(r"^engine/(models|node_modules)/.*config\.json$")
 def git(*a, inp=None): return subprocess.run(["git", "-C", R, *a], input=inp, capture_output=True, check=True).stdout
 def blobs(ids):
@@ -15,11 +15,11 @@ def blobs(ids):
 def own():
     """The real key values and private words on this PC, so an exact copy is caught whatever it looks like."""
     out = {}
-    for n, what in (("secrets.env", "a value from secrets.env"), ("private_words.txt", "a private word")):
+    for n, what in (("secrets.env", "a value from secrets.env"), ("youtube.env", "a value from youtube.env"), ("private_words.txt", "a private word")):
         p = f"{R}/system/{n}"
         if os.path.exists(p):
             for l in open(p, encoding="utf-8-sig"):
-                v = (l.split("=", 1)[1] if n == "secrets.env" and "=" in l else l).strip().strip('"')
+                v = (l.split("=", 1)[1] if n.endswith(".env") and "=" in l else l).strip().strip('"')
                 if len(v) >= 4 and not l.startswith("#"): out[v.lower()] = what
     return out
 def odd(s): return -sum(s.count(c) / len(s) * math.log2(s.count(c) / len(s)) for c in set(s))

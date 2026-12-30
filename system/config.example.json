@@ -1,6 +1,7 @@
 {
   "mode": "practice",
   "ig_username": "your.account",
+  "youtube_channel": "",
   "posts_per_day": 1,
   "graph_version": "v27.0",
   "whisper_python": "C:/path/to/python-with-faster-whisper.exe",

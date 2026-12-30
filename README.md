@@ -1,6 +1,6 @@
 # AI Reels Engine
 
-Makes one 3D animated AI news reel a day and posts it to Instagram: finds a story, checks the facts, writes, voices, animates, checks quality, posts, answers comments and reads the numbers.
+Makes one 3D animated AI news reel a day and posts it to Instagram and YouTube Shorts: finds a story, checks the facts, writes, voices, animates, checks quality, posts, answers comments and reads the numbers.
 
 It starts in **practice mode**: nothing is posted until `mode` in `system/config.json` is set to `live`.
 
@@ -8,12 +8,12 @@ It starts in **practice mode**: nothing is posted until `mode` in `system/config
 |---|---|
 | `system/` | Story finder, quality gate, posting, comments, numbers. Start with `PLAYBOOK.md` |
 | `system/schedule/` | The instructions of the four Claude scheduled tasks |
-| `system/tests/` | Safety checks against a fake Instagram |
+| `system/tests/` | Safety checks against a fake Instagram and YouTube |
 | `engine/` | Voice, 3D scenes, sound and video. Start with `SCENES.md` |
 | `engine/stories/` | The source of each reel |
 
 ## Not in this repo, on purpose
-Instagram keys, the real `config.json`, private rules (`system/PRIVATE.md`), voice recordings, finished videos, posting records and the voice models.
+Instagram and YouTube keys, the real `config.json`, private rules (`system/PRIVATE.md`), voice recordings, finished videos, posting records and the voice models.
 
 ## Set up on a new Windows PC
 Needs Python 3.11, Node 26, ffmpeg, Google Chrome and the Claude desktop app.
@@ -30,7 +30,7 @@ py -3.11 -m venv .venv
 Then:
 1. Copy `system/config.example.json` to `system/config.json`, then set `whisper_python` to a Python that has `faster-whisper` installed, and `ig_username` to the account.
 2. Put a voice recording in `voice/`, or skip this to use the stock voice.
-3. Connect Instagram with `CONNECT-INSTAGRAM.md`.
+3. Connect Instagram with `CONNECT-INSTAGRAM.md` and, if you want Shorts too, YouTube with `CONNECT-YOUTUBE.md`. Put your channel ID in `youtube_channel` in `config.json`.
 4. Create the four scheduled tasks in Claude from `system/schedule/`. Change the folder path inside them.
 
 ## Upload lock

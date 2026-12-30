@@ -22,6 +22,13 @@ def late():
     if m: return (t - dt.datetime.fromisoformat(m[-1]["at"])).total_seconds() < 3 * 3600
     return t.hour * 60 + t.minute > slot() + 30
 def main():
+    try: instagram()
+    finally: youtube()  # also after "already posted": a Short that failed earlier gets another try
+def youtube():
+    """Whatever is on Instagram goes on YouTube too. A problem here never touches the Instagram post, and the next run tries again."""
+    try: import youtube as y; y.run()
+    except (Exception, SystemExit) as e: import youtube as y; w = y.scrub(str(e))[:300]; log("error", where="youtube", what=w); print("YouTube failed, the next run tries again:", w)
+def instagram():
     if paused(): return print("PAUSED: the PAUSE file is there, nothing posted")
     if sum(e["at"][:10] == today() for e in ledger("posted")) >= cfg["posts_per_day"]: return print("already posted today")
     t = now()
