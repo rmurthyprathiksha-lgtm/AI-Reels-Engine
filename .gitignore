@@ -33,3 +33,4 @@ __pycache__/
 *.npy
 *.jpg
 engine/stories/*/voice/
+system/private_words.txt

@@ -33,4 +33,12 @@ Then:
 3. Connect Instagram with `CONNECT-INSTAGRAM.md`.
 4. Create the four scheduled tasks in Claude from `system/schedule/`. Change the folder path inside them.
 
+## Upload lock
+`system/guard.py` refuses any push that contains a key, a private file or a word listed in `system/private_words.txt`. Git does not copy hooks, so on a new PC create `.git/hooks/pre-push` with:
+
+```sh
+#!/bin/sh
+exec "$(git rev-parse --show-toplevel)/engine/.venv/Scripts/python.exe" "$(git rev-parse --show-toplevel)/system/guard.py" --hook
+```
+
 This has only been run on one Windows ARM laptop. The steps above have not been tried on a second PC.
