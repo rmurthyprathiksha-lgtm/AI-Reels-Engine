@@ -1,0 +1,13 @@
+Follow for one strange AI story a day.
+
+Robots that fold boxes for 20 hours, on a model that failed nearly half its test tries.
+
+Xiaomi showed its new robot model, Xiaomi Robotics 2, on December 30. The company says two of its robots folded 3,294 boxes in a nonstop 20 hour factory run. It also says the model handled more than 200 tasks in places it never saw in training.
+
+The harder number: on 48 tasks tried twice each, it succeeded 54.2% of the time. With tools it managed 5 of 18. These are Xiaomi's own tests, and the company has not said how many boxes came out wrong.
+
+Sources: Xiaomi's research page, Interesting Engineering and AASTOCKS.
+
+This reel is AI generated, made with Claude.
+
+#robotics #ainews #xiaomi

@@ -9,10 +9,11 @@ def ygo(req, timeout=60):
         if G["expired"]: raise youtube.YtError(youtube.scrub("bad token YTS3CRET9999"))
         return {"access_token": "t"}, {}
     if "/channels" in u: return {"items": [{"id": G["channel"], "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}, {}
+    if "/videos?part=status" in u: return {"items": [{"status": {"privacyStatus": G["now"]}}] if G.get("now") else []}, {}
     if "/playlistItems" in u: return {"items": G["list"]}, {}
     if m == "POST": return {}, {"Location": "https://up/1"}
     if G["crash"]: raise ConnectionError("network died")
-    return {"id": "V1", "status": {"privacyStatus": G["privacy"], "containsSyntheticMedia": G["label"]}}, {}
+    q = meta_of()[-1]["status"]; return {"id": "V1", "status": {"privacyStatus": G["privacy"] if q["privacyStatus"] == "public" else "private", "containsSyntheticMedia": G["label"], **({"publishAt": q["publishAt"]} if "publishAt" in q and not G.get("no_time") else {})}}, {}
 youtube._go = ygo; puts = lambda: [c for c in yc if c[0] == "PUT"]; meta_of = lambda: [json.loads(c[2]) for c in yc if c[0] == "POST" and "/upload/" in c[1]]
 S = yreset(); r = run(publish.main); b = meta_of()[0]; check("POSTED " + D in r and "ON YOUTUBE" in r and puts()[0][2] == open(f"{S}/reel.mp4", "rb").read(), "the reel posted on Instagram goes on YouTube too, same file")
 check(b["status"] == {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True} and b["snippet"]["title"] == "A hook line", "the Short is public, has the AI label and is not marked for children"); check("AI generated" in b["snippet"]["description"] and "SOURCES" not in str(b) and "<" not in str(b), "the description keeps the AI line, drops the Instagram offer and has no forbidden signs")
@@ -23,10 +24,33 @@ yreset(crash=True); run(publish.main); G.update(crash=None, list=[{"snippet": {"
 yreset(channel="UC-other"); r = run(publish.main); check("WRONG CHANNEL" in r and not meta_of(), "refuses any other YouTube channel"); yreset(expired=True); r = run(publish.main); check("YouTube failed" in r and "YTS3CRET9999" not in r + open(common.LEDGER).read(), "hides the keys in errors")
 yreset(privacy="private", label=None); r = run(publish.main); check("CHECK THIS SHORT" in r and "not public" in r and "AI label" in r, "says so if YouTube hides the Short or drops the label")
 S = yreset(crash=True); run(publish.main); G["crash"] = None; open(f"{S}/reel.mp4", "ab").write(b"x"); yc.clear(); r = run(youtube.run); check("changed after" in r and not yc, "a video changed after the quality check is not sent")
-yreset(); common.cfg["mode"] = "practice"; r = run(publish.main); check("PRACTICE" in r and "Would post as a Short: A hook line" in r and not yc, "practice mode never contacts YouTube"); common.cfg["mode"] = "live"
+yreset(); common.cfg.update(mode="practice", youtube_mode="practice"); r = run(publish.main); check("PRACTICE" in r and "Would post as a Short right away: A hook line" in r and not yc, "practice mode never contacts YouTube"); common.cfg.update(mode="live", youtube_mode="live")
 yreset(); open(f"{T}/PAUSE", "w").close(); r = run(youtube.run); check("PAUSED" in r and not yc, "PAUSE stops YouTube too"); yreset(); common.log("posted", story=D); L0 = [dict(e, at=(common.now() - common.dt.timedelta(days=3)).isoformat()) for e in common.ledger()]; open(common.LEDGER, "w").write("".join(json.dumps(e) + "\n" for e in L0)); r = run(youtube.run); check(not yc, "old reels are not sent in bulk")
 yreset(); os.remove(f"{Y}/youtube.env"); r = run(publish.main); check("POSTED " + D in r and "NOT CONNECTED" in r and not yc, "Instagram still works while YouTube is not connected")
 yreset(); run(publish.main); run(reach.page); h = open(reach.PAGE, encoding="utf-8").read(); check("Already on YouTube" in h and "YouTube Shorts title" not in h and "TikTok" in h, "the page stops asking for a hand made YouTube post")
+# Timetable: Instagram in practice, YouTube live
+W0 = dict(mon="20:00", tue="20:00", wed="19:00", thu="19:00", fri="16:00", sat="19:00", sun="19:00")
+def yat(h, m=0, day=None, keep=False, **k):
+    """A fresh day at this time. The clock is moved for every tool."""
+    d = common.now0().replace(hour=h, minute=m, second=0, microsecond=0, tzinfo=None); d = (d + common.dt.timedelta(days=(day - d.weekday()) % 7) if day is not None else d).astimezone(); youtube.now = publish.now = common.now = lambda: d; youtube.today = publish.today = common.today = lambda: d.date().isoformat()
+    if not keep: globals().__setitem__("D", common.today() + "-x"); yreset(**k); common.cfg.update(mode="practice", youtube_mode="live", youtube_times=W0)
+    return d
+common.now0, today0 = common.now, common.today; Z = lambda s: common.dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+d = yat(9, 30, day=4); r = run(youtube.run); b = meta_of()[0]["status"]; check("SCHEDULED ON YOUTUBE" in r and "at 16:00" in r and b["privacyStatus"] == "private" and Z(b["publishAt"]) == d.replace(hour=16, minute=0) and b["containsSyntheticMedia"] is True, "a finished reel is scheduled for the day's time, with the AI label, before Instagram is live"); check(not calls, "that never touches Instagram")
+yc.clear(); r = run(youtube.run); check("nothing new" in r and not puts(), "is scheduled only once")
+T0 = []
+for x in range(7): yat(8, 0, day=x); run(youtube.run); T0.append(Z(meta_of()[0]["status"]["publishAt"]).astimezone().strftime("%H:%M"))
+check(T0 == list(W0.values()), "uses the right time for each weekday")
+yat(9, 30, day=4, now="public"); run(youtube.run); yat(16, 5, day=4, keep=True); r = run(youtube.run); check("PUBLIC" not in r, "does not judge too early"); yat(16, 30, day=4, keep=True); r = run(youtube.run); r2 = run(youtube.run); check("NOW PUBLIC" in r and "PUBLIC" not in r2, "confirms once that it really became public")
+yat(9, 30, day=4, now="private"); run(youtube.run); yat(16, 30, day=4, keep=True); r = run(youtube.run); check("should be public but is private" in r, "says so if a scheduled Short did not become public"); yat(9, 30, day=4, no_time=True); r = run(youtube.run); check("time was not confirmed" in r, "says so if YouTube ignores the time")
+yat(18, 0, day=4); r = run(youtube.run); check("ON YOUTUBE" in r and meta_of()[0]["status"]["privacyStatus"] == "public" and "publishAt" not in meta_of()[0]["status"], "a reel that is ready late goes up right away"); yat(9, 30, day=4); json.dump({"pass": False}, open(f"{common.STORIES}/{D}/gate.json", "w")); r = run(youtube.run); check(not puts(), "a held reel is not scheduled")
+story("backup-01"); open(f"{common.STORIES}/backup-01/script.txt", "w").write("Backup hook."); r = run(youtube.run); check(not puts(), "no backup before today's time"); publish.late = lambda: False; yat(17, 0, day=4, keep=True); r = run(youtube.run); r2 = run(youtube.run); check("ON YOUTUBE backup-01" in r and "nothing new" in r2 and len(puts()) == 1, "one backup, once, when today's reel is held")
+yat(9, 30, day=4); common.cfg["youtube_mode"] = "practice"; r = run(youtube.run); check("Would post as a Short at 16:00" in r and not yc, "YouTube practice mode sends nothing"); yat(9, 30, day=4); run(youtube.run); open(f"{T}/PAUSE", "w").close(); r = run(youtube.run); check("STILL SCHEDULED" in r and "PAUSED" in r, "PAUSE warns about a Short YouTube already holds")
+yat(9, 30, day=4); run(youtube.run); common.cfg["mode"] = "live"; yc.clear(); r = run(publish.main); check("POSTED " + D in r and not puts(), "a reel already scheduled on YouTube is not sent again after Instagram"); yat(9, 30, day=4, crash=True); run(youtube.run); G.update(crash=None, list=[{"snippet": {"title": "A hook line", "publishedAt": common.now().isoformat(), "resourceId": {"videoId": "V7"}}}]); run(youtube.run); check(common.ledger("youtube")[0].get("publish_at", "")[11:16] == "16:00", "a recovered upload keeps its posting time")
+common.now = youtube.now = publish.now = common.now0; common.today = youtube.today = publish.today = today0; D = common.today() + "-x"; common.cfg.update(mode="live", youtube_mode="live", youtube_times=None)
+import subprocess
+for f in ("youtube.py", "publish.py"):
+    q = subprocess.run([sys.executable, "-X", "utf8", os.path.join(os.path.dirname(youtube.__file__), f), "--help"], capture_output=True, text=True, encoding="utf-8"); check(q.returncode == 1 and "Nothing" in q.stderr and not q.stdout, f"{f} --help never posts")
 # Connecting, with a pretend sign in page
 import threading, webbrowser
 def ylink(channel, scope="youtube.upload youtube.readonly", state=None, err=None):

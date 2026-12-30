@@ -67,5 +67,6 @@ def instagram():
     try: import reach; reach.story()
     except (Exception, SystemExit) as e: log("error", where="story", what=meta.scrub(str(e))[:300]); print("The reel is up. The Story teaser failed:", meta.scrub(str(e))[:300])  # never let the extra step spoil the post
 if __name__ == "__main__":
+    if set(sys.argv[1:]) - {"--now"}: sys.exit("Nothing posted. The only option is --now: without options this posts for real when mode is live.")
     try: main()
     except meta.ApiError as e: log("error", where="publish", what=str(e)); print("FAILED:", e); sys.exit(1)

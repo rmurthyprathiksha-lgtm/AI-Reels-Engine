@@ -18,6 +18,16 @@
     "sat": "18:00",
     "sun": "20:00"
   },
+  "youtube_mode": "practice",
+  "youtube_times": {
+    "mon": "20:00",
+    "tue": "20:00",
+    "wed": "19:00",
+    "thu": "19:00",
+    "fri": "16:00",
+    "sat": "19:00",
+    "sun": "19:00"
+  },
   "dm_keyword": "SOURCES",
   "max_dms_per_run": 40,
   "max_dms_per_day": 200,

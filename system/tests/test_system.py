@@ -4,7 +4,7 @@ SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T = tempfile.
 os.makedirs(f"{T}/engine/stories"); sys.path.insert(0, Y)
 import urllib.parse as U
 import common, meta, publish, community, insights, reach
-common.cfg.update(mode="live", ig_username="page", youtube_channel=""); publish.time.sleep = community.time.sleep = lambda s: None
+common.cfg.update(mode="live", ig_username="page", youtube_channel="", youtube_times=None, youtube_mode="live"); publish.time.sleep = community.time.sleep = lambda s: None
 open(f"{Y}/secrets.env", "w").write("IG_USER_ID=1\nIG_USERNAME=page\nACCESS_TOKEN=" + "S3CRET" * 8 + "\n")
 def story(i, ok=True):
     S = f"{common.STORIES}/{i}"; os.makedirs(S); open(f"{S}/reel.mp4", "wb").write(i.encode() * 50); open(f"{S}/caption.txt", "w").write(f"Caption for {i}"); json.dump({"topic": i, "sources": [{"publisher": "Paper", "url": f"https://a.com/{i}"}]}, open(f"{S}/facts.json", "w")); json.dump({"pass": ok, "video_sha": common.sha(f"{S}/reel.mp4"), "caption_sha": common.sha(f"{S}/caption.txt")}, open(f"{S}/gate.json", "w")); return S

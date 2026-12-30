@@ -1,0 +1,19 @@
+{
+ "theme": "violet",
+ "music": "playful",
+ "shots": [
+  {"type": "boxfold", "from": 0, "labels": [{"text": "No lunch<br><b>break</b>", "style": "title", "color": "amber"}]},
+  {"type": "number", "from": 1, "value": 3294, "color": "amber", "on": [0.9], "labels": [{"text": "boxes by 2 robots, Xiaomi says", "color": "amber"}]},
+  {"type": "number", "from": 2, "value": 22, "suffix": "s", "color": "ice", "on": [0.9], "bars": false, "labels": [{"text": "per box, 2 robots combined", "color": "ice"}]},
+  {"type": "calendar", "from": 3, "month": "DEC", "days": ["30"], "on": [0.15], "labels": [{"text": "Xiaomi Robotics 2", "color": "ice"}]},
+  {"type": "number", "from": 4, "value": 200, "suffix": "+", "color": "mint", "on": ["200"], "labels": [{"text": "tasks in new places", "color": "mint"}]},
+  {"type": "laundry", "from": 5, "to": 6, "labels": [{"text": "25+ minutes of laundry", "color": "mint", "on": "25", "off": "human"}, {"text": "No human help, Xiaomi says", "color": "mint", "on": "human"}]},
+  {"type": "trials", "from": 7, "to": 8, "on": ["48", "half"], "labels": [{"text": "48 tasks, 2 tries each", "color": "ice", "on": "48"}]},
+  {"type": "bars", "from": 9, "items": [{"label": "Tool tries", "value": 18, "show": "18", "color": "ice"}, {"label": "Wins", "value": 5, "show": "5", "color": "red"}], "on": [0.15, "5"]},
+  {"type": "document", "from": 10, "source": "robotics.xiaomi.com", "date": "Dec 30, 2026", "title": ["A Generalist Robot", "Foundation Model", "for the Real World"], "stamp": "OWN TESTS", "color": "amber", "on": ["own"]},
+  {"type": "questions", "from": 11, "count": 3, "color": "amber", "labels": [{"text": "Failed boxes: not said", "color": "amber", "on": "wrong"}]},
+  {"type": "words", "from": 12, "lines": ["NO DATE", "YET"], "color": "mint", "on": [0.15, "date"], "labels": [{"text": "Plan: share the model", "color": "mint", "on": "share"}]},
+  {"type": "robot", "from": 13, "mood": "happy", "color": "amber", "labels": [{"text": "Follow for one<br>strange AI story a day", "color": "amber", "y": 1220, "on": "follow"}]},
+  {"type": "boxfold", "from": 14, "flat": true}
+ ]
+}

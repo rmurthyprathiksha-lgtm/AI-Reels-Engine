@@ -1,0 +1,135 @@
+{
+ "topic": "Xiaomi-Robotics-2 robot model folds boxes for 20 hours, succeeds 54 percent on open tasks",
+ "news_date": "2026-12-30",
+ "evergreen": false,
+ "private_person": false,
+ "accuses_named_person": false,
+ "sources": [
+  {
+   "id": "mi",
+   "publisher": "Xiaomi",
+   "url": "https://robotics.xiaomi.com/xiaomi-robotics-2.html",
+   "read": true
+  },
+  {
+   "id": "ie",
+   "publisher": "Interesting Engineering",
+   "url": "https://interestingengineering.com/ai-robotics/xiaomi-robotics-2-general-purpose-robot-foundation-model",
+   "read": true
+  },
+  {
+   "id": "aa",
+   "publisher": "AASTOCKS",
+   "url": "https://www.aastocks.com/en/mobile/news.aspx?newsid=NOW.1561530&newssource=AAFN",
+   "read": true
+  }
+ ],
+ "claims": [
+  {
+   "line": 0,
+   "source_ids": [
+    "mi",
+    "ie"
+   ],
+   "main": true,
+   "evidence": "Xiaomi: two robots running the model worked autonomously for 20 hours continuously, folding boxes"
+  },
+  {
+   "line": 1,
+   "source_ids": [
+    "ie",
+    "mi"
+   ],
+   "evidence": "Xiaomi page: two robots together folded 3,294 boxes in 20 hours; Interesting Engineering gives the same count"
+  },
+  {
+   "line": 2,
+   "source_ids": [
+    "ie"
+   ],
+   "evidence": "Our arithmetic for both robots combined: 20 hours is 72000 seconds, divided by 3294 boxes is about 22 seconds"
+  },
+  {
+   "line": 3,
+   "source_ids": [
+    "mi",
+    "ie"
+   ],
+   "evidence": "Xiaomi-Robotics-2 research page dated 2026.12.30"
+  },
+  {
+   "line": 4,
+   "source_ids": [
+    "mi",
+    "ie",
+    "aa"
+   ],
+   "evidence": "Xiaomi: more than 200 tasks in open world environments it had never encountered during training"
+  },
+  {
+   "line": 5,
+   "source_ids": [
+    "mi",
+    "ie"
+   ],
+   "evidence": "Autonomous laundry loading and storage tasks lasting over 25 minutes"
+  },
+  {
+   "line": 6,
+   "source_ids": [
+    "mi",
+    "ie"
+   ],
+   "evidence": "Xiaomi page: the entire home laundry process required no human intervention"
+  },
+  {
+   "line": 7,
+   "source_ids": [
+    "mi"
+   ],
+   "evidence": "48 open tasks, each tested twice, 96 trials"
+  },
+  {
+   "line": 8,
+   "source_ids": [
+    "mi",
+    "ie"
+   ],
+   "evidence": "54.2% success rate over 96 trials, just over half"
+  },
+  {
+   "line": 9,
+   "source_ids": [
+    "mi"
+   ],
+   "evidence": "Tool Use category: 27.8% success, 5 of 18 trials"
+  },
+  {
+   "line": 10,
+   "source_ids": [
+    "mi"
+   ],
+   "evidence": "All figures are from Xiaomi's own research page and its own evaluation"
+  },
+  {
+   "line": 11,
+   "source_ids": [
+    "mi",
+    "ie"
+   ],
+   "evidence": "Neither source gives a success or error count for the factory box folding run"
+  },
+  {
+   "line": 12,
+   "source_ids": [
+    "mi",
+    "aa"
+   ],
+   "evidence": "Plans to open-source the model and offer API services in the near future, no date given"
+  }
+ ],
+ "no_claim_lines": [
+  13,
+  14
+ ]
+}
