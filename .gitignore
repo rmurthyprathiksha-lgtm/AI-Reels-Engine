@@ -19,6 +19,8 @@ system/stats.jsonl
 system/inbox.json
 system/replies.json
 system/candidates.json
+system/reach_posts.json
+system/drafts.json
 system/notes.md
 # Big or rebuildable
 engine/.venv/
@@ -34,3 +36,4 @@ __pycache__/
 *.jpg
 engine/stories/*/voice/
 system/private_words.txt
+TIMETABLE.md

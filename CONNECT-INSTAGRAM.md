@@ -8,7 +8,7 @@ Do these yourself. Never paste a password or key into chat, with me or anyone.
 
 **2. Create the app at Meta**
 - Go to developers.facebook.com, log in, choose My Apps, then Create App.
-- Pick the option to manage content on Instagram. If it asks for a login type, choose **Facebook Login**. The other type cannot upload videos from your PC.
+- Pick the option to manage content on Instagram. If it asks for a login type, choose **Facebook Login** (Meta may call it Facebook Login for Business). The other type cannot upload videos from your PC.
 - Leave the app in development mode. It only touches your own account, so no Meta review is needed.
 - Under App settings, Basic, you will find the **App ID** and **App secret**.
 
@@ -28,6 +28,9 @@ It asks for the App ID, App secret and token, checks that the account is the one
 
 **5. Tell me "go live"**
 I run a last check, and the 30 days start with the first post.
+
+**6. Test the keyword message (2 minutes)**
+Ask a friend to comment `SOURCES` on your reel. The next comments job sends them the links. Once one arrives, captions start offering it. If Meta refuses, it probably wants an app review first. Everything else keeps working without it.
 
 **To stop everything at any time:** create a file called `PAUSE` in this folder. Delete it to continue.
 

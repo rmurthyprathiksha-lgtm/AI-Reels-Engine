@@ -4,7 +4,7 @@ Private words, one per line, live in system/private_words.txt, which is never up
 import math, os, re, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); Z = "0" * 40
 KEYS = {"Meta token": r"EAA[A-Za-z0-9]{30,}|IG(QV|AA)[A-Za-z0-9_-]{30,}", "GitHub token": r"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}", "AI service key": r"sk-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}", "Google key": r"AIza[A-Za-z0-9_-]{30,}", "AWS key": r"\bA(KIA|SIA)[A-Z0-9]{16}\b", "Slack token": r"xox[abprs]-[A-Za-z0-9-]{10,}", "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY", "login inside a link": r"https?://[^\s/:@\"'{}]+:[^\s/@\"'{}]+@", "written out secret": r"(?i)(secret|token|password|passwd|api_?key)[\"']?\s*[:=]\s*[\"']?(?=[A-Za-z0-9_\-]*\d)[A-Za-z0-9_\-]{20,}"}
-FILES = re.compile(r"(^|/)(secrets?\.env|[^/]*\.env|config\.json|PRIVATE\.md|private_words\.txt|ledger\.jsonl|stats\.jsonl|inbox\.json|replies\.json|id_rsa[^/]*|[^/]*\.(pem|key|pfx|p12|m4a|mp3|wav|mp4|mov))$", re.I); OK = re.compile(r"^engine/(models|node_modules)/.*config\.json$")
+FILES = re.compile(r"(^|/)(secrets?\.env|[^/]*\.env|config\.json|PRIVATE\.md|private_words\.txt|ledger\.jsonl|stats\.jsonl|inbox\.json|replies\.json|reach_posts\.json|drafts\.json|id_rsa[^/]*|[^/]*\.(pem|key|pfx|p12|m4a|mp3|wav|mp4|mov))$", re.I); OK = re.compile(r"^engine/(models|node_modules)/.*config\.json$")
 def git(*a, inp=None): return subprocess.run(["git", "-C", R, *a], input=inp, capture_output=True, check=True).stdout
 def blobs(ids):
     """All file contents in one go, which is much faster than asking git once per file."""

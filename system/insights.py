@@ -2,9 +2,17 @@
 import statistics, sys
 from common import *
 import meta
-M = "views,reach,likes,comments,saved,shares,ig_reels_avg_watch_time,reels_skip_rate,follows"
+M = "views,reach,viewers,likes,comments,saved,shares,ig_reels_avg_watch_time,reels_skip_rate,follows"
+def reached():
+    """People reached per day by our reels, from the change between two readings about a day apart."""
+    p, goal = f"{SYS}/stats.jsonl", cfg.get("reach_goal_per_day", 1000); S = [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()] if os.path.exists(p) else []
+    if not S: return f"No numbers yet. The goal is {goal:,} people a day."
+    T = dt.datetime.fromisoformat; who = lambda s: {r["story"]: r["viewers"] if r.get("viewers") is not None else r["reach"] for r in s["reels"] if r.get("viewers") is not None or r.get("reach") is not None}; new, old = S[-1], [s for s in S if T(S[-1]["at"]) - T(s["at"]) >= dt.timedelta(hours=20)]; a = who(new)
+    if not a: return "Instagram gave no number of people yet."
+    b = who(old[-1]) if old else {}; since = T(old[-1]["at"]) if old else min(T(r["posted"]) for r in new["reels"]); days = max(1, (T(new["at"]) - since).total_seconds() / 86400); per = sum(max(0, v - b.get(k, 0)) for k, v in a.items()) / days
+    return f"About {per:,.0f} people a day over the last {days:.0f} day{'s' if days >= 1.5 else ''}, {'at or above' if per >= goal else 'below'} the goal of {goal:,}. Someone who saw two reels counts twice."
 def main():
-    ig = meta.IG(); P = [e for e in ledger("posted") if e.get("media")]
+    ig = meta.IG(); P = meta.posts(ig)
     if not P: return print("no posts yet")
     rows = []
     for e in P:
@@ -21,6 +29,10 @@ def main():
     if known and 3 <= day < 30: print(f"PACE: {gain / day:,.0f} new followers a day. At this speed day 30 ends near {fol + gain / day * (30 - day):,.0f}. The goal needs {max(0, goal - fol) / (30 - day):,.0f} a day from now")
     if known and tot: print(f"FOLLOWS: {gain / tot * 1000:.1f} new followers per 1,000 views. Rough: filmed reels on the same account bring followers too")
     for r in sorted(rows, key=lambda r: -(r["views"] or 0)): w = r["ig_reels_avg_watch_time"]; print(f"  {r['views'] or 0:>8,} views  {r['shares'] or 0:>4} shares  {r['saved'] or 0:>4} saves  watch {(w or 0) / 1000:.1f}s  {r['story']}")
+    print("REACH:", reached())
+    for e in [e for e in ledger("teaser_ok") if dt.datetime.fromisoformat(e["at"]) > now() - dt.timedelta(hours=23)]:  # Instagram keeps Story numbers for 24 hours
+        try: print("STORY:", ig.get(f"{e['media']}/insights", metric="reach")["data"][0]["values"][0]["value"], "people saw the teaser for", e["story"])
+        except (meta.ApiError, LookupError): print("STORY: too few viewers for a number yet")
     if day >= 10: print("CHECKPOINT day 10:", "on track" if med > 1500 else "BEHIND: change hooks and the first 2 seconds")
     if day >= 20: print("CHECKPOINT day 20:", "on track" if max(v) > 10000 or tot > 50000 else "BEHIND: change the story type, keep the engine")
     if day >= 30: print("CHECKPOINT day 30:", "unknown, no follower number" if fol is None else "GOAL REACHED" if fol >= goal else "goal missed: the owner decides whether to stop")

@@ -2,6 +2,7 @@
 Writes stories/ID/gate.json, locked to the exact video and caption by fingerprint: change either and it must pass again."""
 import concurrent.futures as cf, re, subprocess, sys, urllib.parse, urllib.request
 from common import *
+import community
 sid = sys.argv[1]; S = f"{STORIES}/{sid}"; bad, note = [], []
 def need(ok, msg):
     if not ok: bad.append(msg)
@@ -41,7 +42,7 @@ for e in ledger("posted"): need(e.get("story") != sid and not (set(e.get("urls",
 # 3. words we never post
 all_text = script + "\n" + cap
 need(not re.search(r"[\u2013\u2014]|\s-\s", all_text), "dash in the script or caption"); need(re.search(r"AI generated", cap, re.I), "caption does not say it is AI generated"); need(any(s["publisher"].lower() in cap.lower() for s in facts["sources"]), "caption does not name a source")
-need(not re.search(r"https?://|www\.", cap), "link in the caption"); need(len(cap) <= 2200, "caption too long"); need(len(re.findall(r"#\w+", cap)) <= 3, "more than 3 hashtags")
+need(not re.search(r"https?://|www\.", cap), "link in the caption"); need(len(cap) <= 2200, "caption too long"); kw = community.PROMISE.search(cap); need(not kw or community.proven(), "caption promises a message for a keyword, but no keyword message has been delivered yet"); need(not kw or kw[1] == community.word(sid), "the keyword in the caption is not the one the system listens for"); need(len(re.findall(r"#\w+", cap)) <= 3, "more than 3 hashtags")
 need(not re.search(r"\b(cure[sd]?|diagnos\w+ yourself|buy (the )?(stock|shares|coin)|guaranteed (returns?|profit)|invest now|get rich)\b", all_text, re.I), "medical or money advice wording"); need(not facts.get("private_person"), "story is about a private person"); need(not facts.get("accuses_named_person") or facts.get("accusation_is_official"), "accuses a named person without an official finding")
 
 # 4. sound and picture

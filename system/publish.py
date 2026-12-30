@@ -1,4 +1,5 @@
 """Publisher: posts today's reel, or a backup reel if today's was held.   python publish.py        (practice mode: only says what it would post)
+Posts at the time set for today in config.json. --now skips that wait, and is only for when the owner asks to post right away.
 Safe to run twice: one post a day, and a half finished attempt is checked against the account before anything is sent again."""
 import glob, sys, time
 from common import *
@@ -12,14 +13,19 @@ def pick():
     for s in ids:
         if s.startswith("backup-") and ready(s): return s, "backup reel, because today's did not pass"
     return None, "nothing passed the gate and there is no backup"
+def slot():
+    """Today's posting time from the timetable in config.json, in minutes after midnight."""
+    h, m = cfg["post_times"][("mon", "tue", "wed", "thu", "fri", "sat", "sun")[now().weekday()]].split(":"); return int(h) * 60 + int(m)
 def late():
     """True while today's reel may still be on its way, because the laptop was opened late and the morning job is catching up."""
     t = now(); m = [e for e in ledger("making") if e["at"][:10] == today()]
     if m: return (t - dt.datetime.fromisoformat(m[-1]["at"])).total_seconds() < 3 * 3600
-    return t.hour * 60 + t.minute > 18 * 60 + 30
+    return t.hour * 60 + t.minute > slot() + 30
 def main():
     if paused(): return print("PAUSED: the PAUSE file is there, nothing posted")
     if sum(e["at"][:10] == today() for e in ledger("posted")) >= cfg["posts_per_day"]: return print("already posted today")
+    t = now()
+    if t.hour * 60 + t.minute < slot() and "--now" not in sys.argv: return print(f"TOO EARLY: today's time is {slot() // 60:02d}:{slot() % 60:02d}. A later run posts it")
     stuck = [e for e in ledger("sending") if not any(x["kind"] in ("posted", "send_failed") and x.get("container") == e["container"] for x in ledger())]
     live = cfg["mode"] == "live"
     if stuck and live:
@@ -51,6 +57,8 @@ def main():
     try: link = ig.get(m, fields="permalink").get("permalink")
     finally: log("posted", container=cid, media=m, link=link, **info)
     print("POSTED", sid, link)
+    try: import reach; reach.story()
+    except (Exception, SystemExit) as e: log("error", where="story", what=meta.scrub(str(e))[:300]); print("The reel is up. The Story teaser failed:", meta.scrub(str(e))[:300])  # never let the extra step spoil the post
 if __name__ == "__main__":
     try: main()
     except meta.ApiError as e: log("error", where="publish", what=str(e)); print("FAILED:", e); sys.exit(1)

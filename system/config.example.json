@@ -7,5 +7,19 @@
   "render_workers": 3,
   "max_replies_per_run": 25,
   "max_replies_per_day": 120,
-  "goal_followers": 100000
+  "goal_followers": 100000,
+  "post_times": {
+    "mon": "20:00",
+    "tue": "19:00",
+    "wed": "19:00",
+    "thu": "18:00",
+    "fri": "19:00",
+    "sat": "18:00",
+    "sun": "20:00"
+  },
+  "dm_keyword": "SOURCES",
+  "max_dms_per_run": 40,
+  "max_dms_per_day": 200,
+  "reach_goal_per_day": 1000,
+  "watch_pages": []
 }
