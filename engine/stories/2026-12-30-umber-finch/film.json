@@ -1,0 +1,219 @@
+{
+ "theme": "ember",
+ "music": "tension",
+ "shots": [
+  {
+   "type": "finch",
+   "from": 0,
+   "on": [
+    "153"
+   ],
+   "labels": [
+    {
+     "text": "The hidden<br><b>scanner</b>",
+     "style": "title",
+     "color": "amber"
+    }
+   ]
+  },
+  {
+   "type": "calendar",
+   "from": 1,
+   "month": "DEC",
+   "days": [
+    "25"
+   ],
+   "on": [
+    0.15
+   ]
+  },
+  {
+   "type": "screen",
+   "from": 2,
+   "title": "inside the app",
+   "lines": [
+    "open the app folder",
+    "list every file",
+    "1 locked file found"
+   ],
+   "color": "amber",
+   "on": [
+    "developer",
+    "opened",
+    "desktop"
+   ]
+  },
+  {
+   "type": "cage",
+   "from": 3,
+   "on": [
+    "umber"
+   ],
+   "labels": [
+    {
+     "text": "umber-finch.bin",
+     "on": "umber",
+     "color": "amber"
+    }
+   ]
+  },
+  {
+   "type": "checklist",
+   "from": 4,
+   "items": [
+    "Hardware",
+    "Antivirus",
+    "VPN"
+   ],
+   "tint": "amber",
+   "on": [
+    "hardware",
+    "antivirus",
+    "vpn"
+   ]
+  },
+  {
+   "type": "keys",
+   "from": 5,
+   "on": [
+    "counted"
+   ]
+  },
+  {
+   "type": "document",
+   "from": 6,
+   "source": "support.claude.com",
+   "title": [
+    "Removing a fraud",
+    "prevention test",
+    "from Claude"
+   ],
+   "stamp": "A TEST",
+   "color": "amber",
+   "on": [
+    "test"
+   ],
+   "labels": [
+    {
+     "text": "Anthropic's explanation",
+     "color": "amber",
+     "on": "company",
+     "off": "test"
+    }
+   ]
+  },
+  {
+   "type": "calendar",
+   "from": 7,
+   "month": "DEC",
+   "days": [
+    "15",
+    "27"
+   ],
+   "on": [
+    0.25,
+    "27th"
+   ]
+  },
+  {
+   "type": "swarm",
+   "from": 8,
+   "only": 2,
+   "color": "ice",
+   "on": [
+    "fewer"
+   ],
+   "moodOn": "alarm",
+   "labels": [
+    {
+     "text": "Fewer than 10% of accounts",
+     "on": "fewer",
+     "color": "red"
+    }
+   ]
+  },
+  {
+   "type": "chat",
+   "from": 9,
+   "messages": [
+    {
+     "me": true,
+     "text": "Your chats"
+    },
+    {
+     "me": true,
+     "text": "Your documents"
+    },
+    {
+     "me": false,
+     "text": "Anthropic: not read"
+    }
+   ],
+   "on": [
+    0.15,
+    "never",
+    "read"
+   ]
+  },
+  {
+   "type": "balance",
+   "from": 10,
+   "left": "TEST",
+   "right": "CODE",
+   "heavy": "right",
+   "on": [
+    "further"
+   ]
+  },
+  {
+   "type": "finch",
+   "from": 11,
+   "gone": true,
+   "on": [
+    "gone"
+   ]
+  },
+  {
+   "type": "words",
+   "from": 12,
+   "lines": [
+    "UPDATE",
+    "THE APP"
+   ],
+   "color": "mint",
+   "on": [
+    0.15,
+    "update"
+   ],
+   "labels": [
+    {
+     "text": "Linux: update it yourself",
+     "style": "small",
+     "x": 290,
+     "y": 1290,
+     "on": "app"
+    }
+   ]
+  },
+  {
+   "type": "questions",
+   "from": 13,
+   "count": 3,
+   "color": "amber"
+  },
+  {
+   "type": "finch",
+   "from": 14,
+   "rewind": true,
+   "labels": [
+    {
+     "text": "Tell me in the comments",
+     "style": "small",
+     "x": 290,
+     "y": 455,
+     "on": "keep"
+    }
+   ]
+  }
+ ]
+}

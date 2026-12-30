@@ -1,0 +1,15 @@
+A hidden file in Claude could ask your PC 153 questions.
+And someone found it on Christmas Day.
+A developer opened up the Claude desktop app.
+Hidden inside was a locked file, called Umber Finch.
+On some computers, it checked the hardware. The antivirus. The VPN.
+The developer says it even counted key presses for five seconds. Not which keys. Just how many.
+Anthropic, the company behind Claude, says it was a test to catch people reselling accounts.
+It ran from December 15th to the 27th.
+On fewer than one in ten personal accounts using the app.
+And it says it never read anyone's chats.
+But it also admits the code went further than the test needed.
+So now it's gone. Anthropic says it is deleting the data, unless the law makes it keep some.
+On Windows or Mac, just update the app.
+We still don't know if anyone got banned because of it.
+So, would you still keep it on your computer?

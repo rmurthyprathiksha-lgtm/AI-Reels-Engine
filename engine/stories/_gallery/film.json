@@ -1,0 +1,272 @@
+{
+ "theme": "night",
+ "music": "wonder",
+ "shots": [
+  {
+   "type": "robot",
+   "mood": "happy",
+   "prop": "code",
+   "labels": [
+    {
+     "text": "The robot that<br><b>said no</b>",
+     "style": "title",
+     "color": "ice"
+    }
+   ],
+   "from": 0
+  },
+  {
+   "type": "swarm",
+   "on": [
+    "fifteen"
+   ],
+   "from": 1
+  },
+  {
+   "type": "case",
+   "color": "ice",
+   "from": 2
+  },
+  {
+   "type": "document",
+   "source": "example.com",
+   "date": "Dec 30, 2026",
+   "title": [
+    "A real headline",
+    "goes right here"
+   ],
+   "stamp": "CONFIRMED",
+   "on": [
+    "confirmed"
+   ],
+   "from": 3
+  },
+  {
+   "type": "calendar",
+   "month": "MAR",
+   "days": [
+    "3",
+    "4",
+    "5"
+   ],
+   "from": 4
+  },
+  {
+   "type": "number",
+   "value": 4.6,
+   "decimals": 1,
+   "prefix": "$",
+   "suffix": "M",
+   "on": [
+    "million"
+   ],
+   "from": 5
+  },
+  {
+   "type": "words",
+   "lines": [
+    "IT SAID",
+    "NO"
+   ],
+   "on": [
+    "simply",
+    "refused"
+   ],
+   "color": "red",
+   "from": 6
+  },
+  {
+   "type": "chat",
+   "messages": [
+    {
+     "me": true,
+     "text": "Can you do this for me?"
+    },
+    {
+     "me": false,
+     "text": "No. And here is why."
+    }
+   ],
+   "on": [
+    "asked",
+    "answered"
+   ],
+   "from": 7
+  },
+  {
+   "type": "screen",
+   "title": "agent log",
+   "lines": [
+    "read the request",
+    "write a plan",
+    "check the result"
+   ],
+   "on": [
+    "reads",
+    "writes",
+    "checks"
+   ],
+   "from": 8
+  },
+  {
+   "type": "bars",
+   "items": [
+    {
+     "label": "2025",
+     "value": 10,
+     "show": "10%"
+    },
+    {
+     "label": "2026",
+     "value": 40,
+     "show": "40%"
+    }
+   ],
+   "on": [
+    "ten",
+    "forty"
+   ],
+   "from": 9
+  },
+  {
+   "type": "racks",
+   "on": [
+    "separate"
+   ],
+   "from": 10
+  },
+  {
+   "type": "badge",
+   "title": "VISITOR",
+   "line": "ACCESS PASS",
+   "on": [
+    "pass"
+   ],
+   "from": 11
+  },
+  {
+   "type": "models",
+   "models": [
+    {
+     "name": "Model Alpha"
+    },
+    {
+     "name": "Model Beta"
+    }
+   ],
+   "on": [
+    "alpha",
+    "beta"
+   ],
+   "from": 12
+  },
+  {
+   "type": "models",
+   "models": [
+    {
+     "color": "mint",
+     "kind": "carbon"
+    }
+   ],
+   "from": 13
+  },
+  {
+   "type": "gate",
+   "on": [
+    "slammed"
+   ],
+   "tag": "Access blocked",
+   "from": 14
+  },
+  {
+   "type": "gate",
+   "on": [
+    "opened"
+   ],
+   "open": true,
+   "figure": "robot",
+   "tag": "Open to everyone",
+   "from": 15
+  },
+  {
+   "type": "checklist",
+   "items": [
+    "Law exam",
+    "Medical exam",
+    "Cooking"
+   ],
+   "marks": [
+    "check",
+    "check",
+    "cross"
+   ],
+   "on": [
+    "law",
+    "medicine",
+    "cooking"
+   ],
+   "from": 16
+  },
+  {
+   "type": "questions",
+   "from": 17
+  },
+  {
+   "type": "globe",
+   "from": 18
+  },
+  {
+   "type": "figure",
+   "lights": true,
+   "from": 19
+  },
+  {
+   "type": "chip",
+   "name": "AI CHIP",
+   "from": 20
+  },
+  {
+   "type": "network",
+   "on": [
+    "woke"
+   ],
+   "from": 21
+  },
+  {
+   "type": "coins",
+   "label3d": "$2B",
+   "on": [
+    "piling"
+   ],
+   "from": 22
+  },
+  {
+   "type": "balance",
+   "left": "SAFETY",
+   "right": "SPEED",
+   "heavy": "right",
+   "on": [
+    "heavier"
+   ],
+   "from": 23
+  },
+  {
+   "type": "robot",
+   "mood": "happy",
+   "count": 3,
+   "labels": [
+    {
+     "text": "Follow",
+     "style": "follow"
+    },
+    {
+     "text": "for tomorrow's AI story",
+     "style": "small",
+     "y": 605,
+     "x": 96
+    }
+   ],
+   "from": 24
+  }
+ ]
+}

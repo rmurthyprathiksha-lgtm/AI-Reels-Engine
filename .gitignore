@@ -1,0 +1,35 @@
+# Keys and anything personal: never upload
+secrets.env
+*.env
+voice/*
+!voice/READ-ME.txt
+PAUSE*
+system/config.json
+system/PRIVATE.md
+# Personal plans and research
+SYSTEM-PLAN.md
+PROFILE.md
+research/
+# Made by each run
+engine/stories/*/gate.json
+engine/stories/*/review.json
+# Private running records (strangers' comments, results)
+system/ledger.jsonl
+system/stats.jsonl
+system/inbox.json
+system/replies.json
+system/candidates.json
+system/notes.md
+# Big or rebuildable
+engine/.venv/
+engine/node_modules/
+engine/models/
+engine/out/
+engine/work/
+reels/
+__pycache__/
+*.mp4
+*.wav
+*.npy
+*.jpg
+engine/stories/*/voice/

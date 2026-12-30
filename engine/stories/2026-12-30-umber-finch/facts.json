@@ -1,0 +1,141 @@
+{
+ "topic": "Claude Desktop hidden device check Umber Finch removed",
+ "news_date": "2026-12-28",
+ "evergreen": false,
+ "private_person": false,
+ "accuses_named_person": false,
+ "sources": [
+  {
+   "id": "sil",
+   "publisher": "SiliconANGLE",
+   "url": "https://siliconangle.com/2026/12/28/anthropic-removes-claude-desktop-module-that-collected-user-device-data/",
+   "read": true
+  },
+  {
+   "id": "tnw",
+   "publisher": "The Next Web",
+   "url": "https://thenextweb.com/news/claude-desktop-hidden-device-check-umber-finch-anthropic",
+   "read": true
+  },
+  {
+   "id": "giz",
+   "publisher": "Gizmodo",
+   "url": "https://gizmodo.com/anthropic-pulls-hidden-spyware-module-from-claude-desktop-after-backlash-2000857174",
+   "read": true
+  }
+ ],
+ "claims": [
+  {
+   "line": 0,
+   "source_ids": [
+    "sil",
+    "tnw",
+    "giz"
+   ],
+   "evidence": "Module in Claude Desktop collected device data on a subset of installations; all three call it hidden or say users could not inspect it. Developer report: 153 native system queries on Windows, meaning what the code can ask, so the line says could",
+   "main": true
+  },
+  {
+   "line": 1,
+   "source_ids": [
+    "giz"
+   ],
+   "evidence": "Pseudonymous developer inspected the Windows client on Christmas Day; report public that weekend"
+  },
+  {
+   "line": 2,
+   "source_ids": [
+    "giz",
+    "tnw"
+   ],
+   "evidence": "Developer behind LiteLoaderCC inspected the Claude Desktop client"
+  },
+  {
+   "line": 3,
+   "source_ids": [
+    "sil",
+    "giz"
+   ],
+   "evidence": "Encrypted file named umber-finch.bin, module called Umber Finch"
+  },
+  {
+   "line": 4,
+   "source_ids": [
+    "tnw"
+   ],
+   "evidence": "Anthropic's own list per The Next Web: hardware, antivirus, disk encryption, VPN or proxy use. Subset of installations only"
+  },
+  {
+   "line": 5,
+   "source_ids": [
+    "tnw",
+    "giz"
+   ],
+   "evidence": "Developer: counted keyboard and mouse events over five seconds without recording which keys. Not on Anthropic's list, so it is credited to the developer"
+  },
+  {
+   "line": 6,
+   "source_ids": [
+    "sil",
+    "tnw",
+    "giz"
+   ],
+   "evidence": "The Next Web cites Anthropic's help page: fraud prevention test against resold accounts. The other two cite a staff post on X saying the same"
+  },
+  {
+   "line": 7,
+   "source_ids": [
+    "tnw"
+   ],
+   "evidence": "Test ran December 15 to 27"
+  },
+  {
+   "line": 8,
+   "source_ids": [
+    "tnw"
+   ],
+   "evidence": "Fewer than 10% of Free, Pro, Max and Ultra accounts using the app; sil says a subset"
+  },
+  {
+   "line": 9,
+   "source_ids": [
+    "sil",
+    "tnw",
+    "giz"
+   ],
+   "evidence": "All three: Anthropic says it did not read chats. Documents and typed content: The Next Web only"
+  },
+  {
+   "line": 10,
+   "source_ids": [
+    "tnw"
+   ],
+   "evidence": "Help page says the code was broader than the test required"
+  },
+  {
+   "line": 11,
+   "source_ids": [
+    "tnw"
+   ],
+   "evidence": "Anthropic is deleting the data except where law requires keeping some; removal confirmed in 20.3155.2"
+  },
+  {
+   "line": 12,
+   "source_ids": [
+    "tnw",
+    "giz"
+   ],
+   "evidence": "Default version no longer has the code; Mac and Windows usually update automatically, Linux users update themselves"
+  },
+  {
+   "line": 13,
+   "source_ids": [
+    "tnw"
+   ],
+   "evidence": "Open question in the coverage: whether the test led to bans"
+  }
+ ],
+ "no_claim_lines": [
+  14
+ ]
+}

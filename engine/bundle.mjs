@@ -1,0 +1,7 @@
+// Bundle one story:  node bundle.mjs ID [--gallery]    stories/ID/{film.json, voice/words.json, custom.js?} -> out/ID
+import fs from 'node:fs'; import path from 'node:path'; import { build } from 'esbuild';
+const id = process.argv[2], S = `stories/${id}`, O = `out/${id}`, words = JSON.parse(fs.readFileSync(`${S}/voice/words.json`, 'utf8')); fs.mkdirSync(`${O}/assets`, { recursive: true });
+for (const [f, t] of [['sora/files/sora-latin-600-normal', 'sora-600'], ['sora/files/sora-latin-700-normal', 'sora-700'], ['sora/files/sora-latin-800-normal', 'sora-800'], ['jetbrains-mono/files/jetbrains-mono-latin-700-normal', 'jbm-700']]) fs.copyFileSync(`node_modules/@fontsource/${f}.woff2`, `${O}/assets/${t}.woff2`);
+const has = fs.existsSync(`${S}/custom.js`), abs = p => JSON.stringify(path.resolve(p));
+await build({ stdin: { contents: `import { run } from ${abs('lib/stage.js')};\nimport T from ${abs(S + '/voice/words.json')};\nimport film from ${abs(S + '/film.json')};\n${has ? `import * as custom from ${abs(S + '/custom.js')};` : 'const custom = {};'}\nrun(T, film, { ...(custom.SHOTS || {}) });`, resolveDir: process.cwd(), loader: 'js' }, bundle: true, format: 'iife', minify: true, logLevel: 'warning', outfile: `${O}/film.bundle.js` });
+fs.writeFileSync(`${O}/index.html`, fs.readFileSync('lib/page.html', 'utf8').replaceAll('__DURATION__', (words.duration + .5).toFixed(2))); console.log('bundled', id, (words.duration + .5).toFixed(2), 's');

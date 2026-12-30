@@ -1,0 +1,11 @@
+{
+  "mode": "practice",
+  "ig_username": "your.account",
+  "posts_per_day": 1,
+  "graph_version": "v27.0",
+  "whisper_python": "C:/path/to/python-with-faster-whisper.exe",
+  "render_workers": 3,
+  "max_replies_per_run": 25,
+  "max_replies_per_day": 120,
+  "goal_followers": 100000
+}

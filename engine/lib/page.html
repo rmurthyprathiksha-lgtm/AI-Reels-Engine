@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reel</title>
+<style>
+@font-face { font-family: Sora; font-weight: 600; src: url(assets/sora-600.woff2) format('woff2'); }
+@font-face { font-family: Sora; font-weight: 700; src: url(assets/sora-700.woff2) format('woff2'); }
+@font-face { font-family: Sora; font-weight: 800; src: url(assets/sora-800.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 600 700; src: url(assets/jbm-700.woff2) format('woff2'); }
+* { margin: 0; box-sizing: border-box; }
+body { background: #070a14; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #070a14; font-family: Sora; color: #fff; }
+#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#shade { position: absolute; inset: 0; background: linear-gradient(#050811d9 0, #05081199 22%, transparent 36%, transparent 66%, #05081199 82%, #050811e0 100%); }
+#dip { position: absolute; inset: 0; background: #05070f; opacity: 0; }
+#cap { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 800; font-size: 84px; line-height: 1.12; letter-spacing: -2px; text-shadow: 0 5px 26px #000c; }
+#cap .on { color: var(--hot); } #cap .next { color: #ffffff70; }
+.label { position: absolute; display: none; white-space: nowrap; font-weight: 700; }
+.title { font-size: 74px; line-height: 1.1; letter-spacing: -2px; font-weight: 700; text-shadow: 0 5px 26px #000c; }
+.title b { font-size: 128px; line-height: .98; letter-spacing: -6px; color: #ff4655; font-weight: 800; }
+.tag { font-size: 50px; letter-spacing: -1px; padding: 16px 30px 18px; border-radius: 16px; background: #0a1020e6; border-left: 10px solid; }
+.ice { border-color: #7fd8ff; } .red { border-color: #ff3340; } .amber { border-color: #ffb627; } .mint { border-color: #4be3a4; } .title.ice b { color: #7fd8ff; } .title.amber b { color: #ffb627; } .title.mint b { color: #4be3a4; }
+.side { font-size: 56px; line-height: 1.08; letter-spacing: -1.5px; text-shadow: 0 4px 20px #000; }
+.small { font-size: 36px; font-weight: 600; color: #d5dff2; text-shadow: 0 3px 16px #000; }
+.follow { font-size: 128px; font-weight: 800; letter-spacing: -5px; line-height: 1; color: var(--hot); text-shadow: 0 5px 26px #000c; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1080" data-height="1920" data-fps="30" data-start="0" data-duration="__DURATION__">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="shade"></div><div id="dip"></div>
+  <div id="labels"></div><div id="cap"></div>
+  
+</div>
+<script src="film.bundle.js"></script>
+</body>
+</html>

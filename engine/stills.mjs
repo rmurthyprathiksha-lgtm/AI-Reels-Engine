@@ -1,0 +1,7 @@
+// Contact sheet for review:  node stills.mjs ID [t1,t2,...]    Default: two moments from every shot.  -> stories/ID/stills.jpg
+import { spawnSync } from 'node:child_process'; import fs from 'node:fs'; import { serve, open } from './browser.mjs';
+const [, , id, list] = process.argv, s = await serve(`out/${id}`), dir = `work/stills-${id}`; fs.mkdirSync(dir, { recursive: true }); fs.readdirSync(dir).filter(f => /^f\d+\.jpg$/.test(f)).forEach(f => fs.unlinkSync(`${dir}/${f}`));
+try { const { b, p, errs } = await open(s.url); try { const sh = await p.evaluate('window.__shots'), ts = list ? list.split(',').map(Number) : sh.flatMap(([, a, z]) => [a + (z - a) * .42, z - .12]); let n = 0; const bad = new Set();
+  for (const t of ts) { await p.evaluate(x => window.__draw(x), t); (await p.evaluate(x => window.__layout(x), t)).forEach(x => bad.add(x)); await p.screenshot({ path: `${dir}/f${String(n++).padStart(3, '0')}.jpg`, type: 'jpeg', quality: 88 }); }
+  const cols = Math.min(8, n), rows = Math.ceil(n / cols); spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', `${dir}/f%03d.jpg`, '-vf', `scale=300:-1,tile=${cols}x${rows}:padding=4`, '-frames:v', '1', `stories/${id}/stills.jpg`], { stdio: 'inherit' });
+  console.log(ts.length, 'stills:', sh.map(([k, a, z]) => `${k} ${a.toFixed(1)}-${z.toFixed(1)}`).join(', ')); console.log(bad.size ? 'LAYOUT PROBLEMS\n  ' + [...bad].join('\n  ') : 'layout ok'); if (errs.length) console.log('PAGE ERRORS', errs.slice(0, 3)); } finally { await b.close(); } } finally { s.close(); }

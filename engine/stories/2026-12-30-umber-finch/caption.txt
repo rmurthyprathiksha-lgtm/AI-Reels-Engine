@@ -1,0 +1,15 @@
+Would you keep Claude on your computer after this? Tell me in the comments.
+
+What happened with the hidden Claude desktop scanner:
+
+A developer looked inside the Claude desktop app on Christmas Day and found an encrypted file called Umber Finch. It could check things like hardware, antivirus, VPN use and time zone. In an offline test on Windows, the developer counted 153 system queries. That shows what the code could ask, not what it sent from real users.
+
+Anthropic says it was a fraud test to catch people who resell accounts. It ran from December 15 to 27 and reached fewer than 10% of Free, Pro, Max and Ultra accounts using the desktop app. It says it didn't read chats or documents. It also says the code was broader than the test required. The phone apps had similar code, and Anthropic says that is off too.
+
+It's gone in the standard version, 20.3155.2. Mac and Windows usually update by themselves. On Linux you have to do it yourself.
+
+Sources: SiliconANGLE, The Next Web, Gizmodo and Anthropic's help page.
+
+One thing you should know: this reel is made with Claude. The visuals and voice are AI generated.
+
+#claude #ainews #privacy
