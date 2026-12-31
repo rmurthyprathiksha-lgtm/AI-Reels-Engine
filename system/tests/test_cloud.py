@@ -70,7 +70,20 @@ w._post = slow
 with contextlib.redirect_stdout(io.StringIO()):
     try: w.ask("r", "p", use="good"); g0 = False
     except w.Stop: g0 = True
-check(g0 and used == [w.MODELS[0]] * 2 + [w.MODELS[1]] * 2 and lv == ["high", "medium"] * 2, "a slow model gets one more try, and facts never go to the small one"); w.FULL.clear(); used.clear(); w.ask("r", "p", use="small"); check(used == [w.MODELS[-1]], "simple looks go to the small model first"); w._post = post
+check(g0 and used == [w.MODELS[0]] * 2 + [w.MODELS[1]] * 2 and lv == ["high", "medium"] * 2, "a slow model gets one more try, and facts never go to the small one"); w.FULL.clear(); used.clear(); w.ask("r", "p", use="small"); check(used == [w.MODELS[-1]], "simple looks go to the small model first")
+def jam(m, b):
+    used.append(m)
+    if len(used) < 6: raise urllib.error.HTTPError("u", 503, "x", {}, io.BytesIO(b"high demand"))
+    return {"steps": [{"content": [{"type": "text", "text": "{\"c\": 3}"}]}]}
+w._post = jam; used.clear(); waits.clear(); c0 = w.calls[0]
+with contextlib.redirect_stdout(io.StringIO()): a = w.ask("r", "p", use="good")
+check(a == {"c": 3} and not w.FULL and used == list(w.MODELS[:2]) * 3 and 180 in waits and w.calls[0] == c0 + 1, "waits when Google is overloaded, and does not give the model up for the day")
+def spentday(m, b): used.append(m); raise urllib.error.HTTPError("u", 429, "x", {}, io.BytesIO(b"limit: 20 requests per day on Free Tier"))
+w._post = spentday; used.clear()
+with contextlib.redirect_stdout(io.StringIO()):
+    try: w.ask("r", "p", use="good"); g0 = False
+    except w.Stop: g0 = True
+check(g0 and used == list(w.MODELS[:2]), "does not wait for a limit that lasts all day"); w.FULL.clear(); w._post = post
 w.FULL.clear(); w.CLAUDE_KEY = "CK" * 12; used.clear(); say = []
 def claude(*a):
     x = say.pop(0)

@@ -50,24 +50,31 @@ def ask(role, prompt, image=None, use="any"):
     if a is not None: return a
     if not KEY: raise Stop("Claude did not answer and there is no GEMINI_API_KEY as a backup")
     I = [{"type": "text", "text": prompt}] + ([{"type": "image", "data": base64.b64encode(open(image, "rb").read()).decode(), "mime_type": "image/jpeg"}] if image else []); last = ""
-    order = {"good": MODELS[:-1], "small": MODELS[-1:] + MODELS[:-1]}.get(use, MODELS); level = "high"
-    for model in [m for m in order if m not in FULL]:
-        for wait in (20, 65, 0):
-            time.sleep(max(0, 13 - (time.time() - last_call[0]))); last_call[0] = time.time()
-            count()
-            try:
-                t = text_of(_post(model, {"system_instruction": role, "input": I, "response_format": {"type": "text", "mime_type": "application/json"}, "generation_config": {"thinking_level": level, "max_output_tokens": 30000}}))
-                return as_json(t)
-            except urllib.error.HTTPError as e:
-                last = f"{model} said {e.code}: " + re.sub(r"\s+", " ", e.read().decode("utf-8", "replace"))[:250].replace(KEY or "\0", "[hidden]")
-                if e.code in (400, 401, 403, 404): break
-            except (ValueError, OSError) as e:
-                last = f"{model}: {type(e).__name__} {str(e)[:120]}"
-                if isinstance(e, OSError):  # too slow: once more with less thinking, then the next model
-                    if level == "medium": break
-                    level = "medium"
-            time.sleep(wait)
-        FULL.add(model); print(last); level = "high"
+    order = {"good": MODELS[:-1], "small": MODELS[-1:] + MODELS[:-1]}.get(use, MODELS)
+    for pause in (60, 180, 300, 420, 0):  # when Google is overloaded, wait and go round again
+        crowded = False
+        for model in [m for m in order if m not in FULL]:
+            level, busy = "high", False
+            for wait in (20, 65, 0):
+                time.sleep(max(0, 13 - (time.time() - last_call[0]))); last_call[0] = time.time()
+                count()
+                try:
+                    t = text_of(_post(model, {"system_instruction": role, "input": I, "response_format": {"type": "text", "mime_type": "application/json"}, "generation_config": {"thinking_level": level, "max_output_tokens": 30000}}))
+                    return as_json(t)
+                except urllib.error.HTTPError as e:
+                    last = f"{model} said {e.code}: " + re.sub(r"\s+", " ", e.read().decode("utf-8", "replace"))[:250].replace(KEY or "\0", "[hidden]")
+                    if e.code in (500, 502, 503, 504): busy = crowded = True; calls[0] -= 1; break
+                    if e.code in (400, 401, 403, 404) or "per day" in last: break
+                except (ValueError, OSError) as e:
+                    last = f"{model}: {type(e).__name__} {str(e)[:120]}"
+                    if isinstance(e, OSError):  # too slow: once more with less thinking, then the next model
+                        if level == "medium": break
+                        level = "medium"
+                time.sleep(wait)
+            print(last)
+            if not busy: FULL.add(model)
+        if not crowded: break
+        time.sleep(pause)
     raise Stop(last or "the good free models are used up for today")
 # 1. Reading
 def page(u):
