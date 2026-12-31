@@ -15,73 +15,86 @@ permissions: {}
 concurrency: { group: "reel-${{ github.event_name == 'push' && 'test' || 'daily' }}" }
 env: { TZ: Europe/Paris, PYTHONUTF8: "1" }
 jobs:
-  make: # runs the writer's scene code, so there is no key in here
+  write: # finds, writes and checks the story. Its only key is the free Gemini one.
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 50
+    environment: writer
     permissions: { contents: read }
     outputs: { story: "${{ steps.pick.outputs.story }}" }
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22", cache: npm, cache-dependency-path: engine/package-lock.json }
+      - name: Install
+        run: |
+          (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) & cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent && node node_modules/esbuild/install.js; wait; command -v ffmpeg google-chrome
       - id: pick
-        env: { EVENT: "${{ github.event_name }}" }
+        env: { EVENT: "${{ github.event_name }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
         run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; else python3 system/cloud.py pick; fi
       - if: steps.pick.outputs.story
-        uses: actions/setup-python@v5
+        uses: actions/upload-artifact@v4
+        with: { name: story, path: "engine/stories/${{ steps.pick.outputs.story }}", retention-days: 5 }
+  make: # voice, video and quality gate. No key in here.
+    needs: write
+    if: needs.write.outputs.story
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions: { contents: read }
+    env: { STORY: "${{ needs.write.outputs.story }}" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v5
+        with: { name: story, path: "engine/stories/${{ needs.write.outputs.story }}" }
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12", cache: pip, cache-dependency-path: "engine/requirements*.txt" }
-      - if: steps.pick.outputs.story
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: "22", cache: npm, cache-dependency-path: engine/package-lock.json }
-      - if: steps.pick.outputs.story
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with: { path: "engine/models\n~/.cache/huggingface", key: "voice-1-${{ hashFiles('engine/get_models.py') }}" }
-      - if: steps.pick.outputs.story
-        name: Install
+      - name: Install
         run: |
           (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) &
           pip install -q -r engine/requirements.txt -r engine/requirements-cloud.txt &
           (cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent && node node_modules/esbuild/install.js) &
           python3 engine/get_models.py stock & wait
-          command -v ffmpeg google-chrome node; mkdir -p reels
-      - if: steps.pick.outputs.story
-        name: Make the reel
-        env: { STORY: "${{ steps.pick.outputs.story }}" }
+          command -v ffmpeg google-chrome node; mkdir -p reels; rm -rf "engine/stories/$STORY/voice"
+      - name: Make the reel
         run: |
           cd engine; s=$SECONDS
           python make.py "$STORY" voice 2>&1 | tee ../make.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "::error::voice: $(tail -c 700 ../make.log | tr '\n' ' ')"; exit 1; }
           python make.py "$STORY" render 2>&1 | tee ../make.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "::error::render: $(tail -c 700 ../make.log | tr '\n' ' ')"; exit 1; }
           echo "::notice::made $STORY in $((SECONDS - s)) s. $(grep -o 'rendered.*' ../make.log)"
-      - if: steps.pick.outputs.story
-        name: Quality gate
-        env: { STORY: "${{ steps.pick.outputs.story }}", EVENT: "${{ github.event_name }}" }
+      - name: Quality gate
+        env: { EVENT: "${{ github.event_name }}" }
         run: |
           cd engine; python ../system/gate.py "$STORY" > ../gate.log 2>&1 && r=0 || r=$?; cat ../gate.log; echo "::notice::gate: $(tr '\n' ' ' < ../gate.log)"
           [ "$EVENT" = push ] || exit $r
-      - if: steps.pick.outputs.story
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: reel
           retention-days: 5
           path: |
-            engine/stories/${{ steps.pick.outputs.story }}/*.txt
-            engine/stories/${{ steps.pick.outputs.story }}/*.json
-            engine/stories/${{ steps.pick.outputs.story }}/custom.js
-            engine/stories/${{ steps.pick.outputs.story }}/reel.mp4
-            engine/stories/${{ steps.pick.outputs.story }}/cover.jpg
-  send: # the only place with the YouTube key. It runs our own code from main and nothing the writer wrote.
-    needs: make
-    if: github.event_name != 'push' && needs.make.outputs.story
+            engine/stories/${{ needs.write.outputs.story }}/*.txt
+            engine/stories/${{ needs.write.outputs.story }}/*.json
+            engine/stories/${{ needs.write.outputs.story }}/custom.js
+            engine/stories/${{ needs.write.outputs.story }}/reel.mp4
+            engine/stories/${{ needs.write.outputs.story }}/cover.jpg
+  send: # the only place with the YouTube key. It runs only our own code from main.
+    needs: [write, make]
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: youtube
     permissions: { contents: read }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { persist-credentials: false }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with: { name: reel, path: got }
       - name: Send to YouTube
-        env: { STORY: "${{ needs.make.outputs.story }}", YOUTUBE_ENV: "${{ secrets.YOUTUBE_ENV }}" }
+        env: { STORY: "${{ needs.write.outputs.story }}", YOUTUBE_ENV: "${{ secrets.YOUTUBE_ENV }}" }
         run: |
           S="engine/stories/$STORY"; mkdir -p "$S" out; for f in reel.mp4 gate.json script.txt caption.txt facts.json; do cp "got/$f" "$S/$f"; done
           umask 077; printf '%s\n' "$YOUTUBE_ENV" > system/youtube.env; unset YOUTUBE_ENV
@@ -90,15 +103,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: posted, path: out/posted.json, retention-days: 5 }
   keep: # remembers what was posted
-    needs: [make, send]
+    needs: [write, send]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { contents: write }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
         with: { path: got, merge-multiple: true }
-      - env: { STORY: "${{ needs.make.outputs.story }}" }
+      - env: { STORY: "${{ needs.write.outputs.story }}" }
         run: |
           git config user.name "AI Reels Engine"; git config user.email "ai-reels-engine@localhost"
           python3 system/cloud.py keep "$STORY" got

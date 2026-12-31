@@ -1,25 +1,29 @@
-# Running without a PC
+# Running in the cloud, for free
 
-1. **Writer.** A Claude cloud scheduled task clones this repo every morning, writes the day's story and pushes it to a `claude/` branch. It has no keys.
-2. **Maker.** `.github/workflows/reel.yml` picks the story up, records the voice, renders the video and runs the quality gate. It has no keys either.
-3. **Sender.** A separate job sends the finished video to YouTube with the AI label, to go public at the time in `youtube_times` in `config.example.json`. Only this job can read the `YOUTUBE_ENV` secret, which lives in the GitHub environment `youtube`, limited to the `main` branch.
+`.github/workflows/reel.yml` runs on GitHub's computers, which are free for a public repo. No PC has to be on.
 
-To stop everything, add an empty file called `PAUSE` to the repo and switch off the scheduled task. A Short that YouTube already holds has to be deleted in YouTube Studio.
+| Step | Does | Key it can read |
+|---|---|---|
+| write | Finds the day's AI story, reads at least two outlets, writes and checks the text, chooses the 3D scenes (`system/writer.py`, Gemini free tier) | `GEMINI_API_KEY` |
+| make | Voice, video, quality gate | none |
+| send | Uploads to YouTube with the AI label, to go public at the time in `youtube_times` in `config.example.json` | `YOUTUBE_ENV` |
+| keep | Saves the story and its link in the repo, so it is never posted twice | none |
 
-## Job for the writer
+It starts at about 6:23 Paris time in winter and tries again four times until about 13:23. When the day's Short is up, later runs stop at once. If no story passes by the last run, a story called `backup-NN-name` in `engine/stories/` is used, if there is one.
 
-You run alone and nobody can answer questions. Write one story, check it, push it, stop. Never post anything, never edit files outside your own story folder, never touch `.github` or `system`.
+## Set up once
 
-1. **Setup.** From the repo root: `python3 -m pip install -q numpy pillow; (cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent && node node_modules/esbuild/install.js)`. If `ffmpeg` is missing, `sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg`. `export TZ=Europe/Paris`; the date in the folder name is today's date in Paris. If a folder in `engine/stories/` that starts with today's date has a `posted.json`, stop: the day is done.
-2. **Read** `system/PLAYBOOK.md` ("Rules for every job" and "Job 1") and `engine/SCENES.md`, and look at the last two stories in `engine/stories/`. Follow Job 1 with these differences:
-   - Find stories with `python3 system/scout.py`. If the feeds cannot be reached, use web search for AI news of the last two days instead.
-   - Skip any subject that already has a folder in `engine/stories/`.
-   - The hook scorer and caption checker are not here. Judge the hook yourself: concrete, under 3 seconds, true, and something a stranger would stop for.
-   - The caption asks people to follow. Never offer a message for a comment.
-   - No voice is made here. `cd engine && python3 make.py ID draft` gives rough timing and `stories/ID/stills.jpg`. Look at the picture, fix anything dark, empty, cut off or covered, and repeat until it is good. The words "layout ok" must appear.
-   - Skip `make.py voice`, `render` and `gate.py`. They run on GitHub afterwards. Because no person will catch a mistake, spell numbers and names in `script.txt` so that a voice reads them right, and keep the script between 110 and 140 words.
-   - Animation times must follow words (`"on": "robots"`), not seconds, because the real voice is timed later.
-3. **Review** with a fresh agent as in Job 1, then `python3 system/review.py ID pass "summary"`. If the review finds something you cannot fix, take another topic. After 3 failed topics, stop without pushing.
-4. **Push only the story**: `git checkout -B claude/story-DATE`, then `git add -f` on these files in `engine/stories/ID/` only: `script.txt caption.txt facts.json film.json hooks.txt custom.js review.json`, and `say.json` if you made one. Commit as "Story ID" and push that branch. If your session gave you another branch name that starts with `claude/`, use that one. Do not open a pull request.
+1. Make a free Gemini key at https://aistudio.google.com/apikey with a personal Google account. Do not turn on billing: without it nothing can be charged.
+2. In the repo on GitHub: Settings, Environments. Make `writer` with the secret `GEMINI_API_KEY`, and `youtube` with the secret `YOUTUBE_ENV`. Under "Deployment branches" choose "Selected branches" and add `main`, for both.
+3. For `YOUTUBE_ENV`: connect with `system/connect_youtube.py`, then run `python system/copy_key.py`. It puts the value on the clipboard for two minutes without showing it. Paste it into the secret.
+4. Actions, Daily reel, Run workflow. This is a real run: it posts if everything passes.
 
-Finish with two sentences: the story and its hook, or why there is none.
+## Stop it
+
+Add an empty file called `PAUSE` to the repo, or choose Actions, Daily reel, Disable workflow. A Short that YouTube already holds has to be deleted in YouTube Studio.
+
+## Rules
+
+- Never print a key and never add one to a file. Logs of a public repo can be read by everyone.
+- The quality gate decides. Never weaken a check to get a reel through.
+- Free Gemini use may be read by Google to improve its products, so nothing private goes in.

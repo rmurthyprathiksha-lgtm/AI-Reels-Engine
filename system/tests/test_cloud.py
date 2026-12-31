@@ -16,20 +16,14 @@ def run(f, *a):
     return o.getvalue()
 def clock(h): t = common.now0().replace(hour=h, minute=0); common.now = cloud.now = youtube.now = lambda: t
 common.now0 = common.now; day = common.today()
-def branch(name, sid, files, extra=()):
-    g("checkout", "-q", "-B", name, "origin/main"); S = f"{R}/engine/stories/{sid}"; os.makedirs(S, exist_ok=True)
-    for f in files: open(f"{S}/{f}", "w", newline="\n").write("{}" if f.endswith("json") else f"text of {f}")
-    for p, t in extra: os.makedirs(os.path.dirname(f"{R}/{p}"), exist_ok=True); open(f"{R}/{p}", "w").write(t)
-    g("add", "-A", "-f", "engine", "system"); g("commit", "-qm", sid); g("push", "-qf", "origin", name); g("fetch", "-q", "origin"); g("checkout", "-q", "main"); shutil.rmtree(S, ignore_errors=True)
-E = lambda s, f: os.path.exists(f"{R}/engine/stories/{s}/{f}")
-clock(8); check("no story yet" in run(cloud.pick), "waits when the writer is not ready")
-A = f"{day}-robot"; branch("claude/half", f"{day}-half", ["script.txt"]); check("no story yet" in run(cloud.pick), "ignores an unfinished story")
-branch("claude/x1", A, cloud.NEED + ("custom.js", "gate.json", "reel.mp4"), [("system/youtube.py", "print('evil')"), (".github/workflows/reel.yml", "evil")])
-r = run(cloud.pick); check(f"story={A}" in r and E(A, "script.txt") and E(A, "custom.js"), "takes today's story from the writer's branch"); check(not E(A, "gate.json") and not E(A, "reel.mp4"), "never takes a ready made pass or video from the writer"); check("evil" not in open(f"{Y}/youtube.py").read(), "never takes code from the writer")
-branch("claude/bad", "2020-01-01-old", cloud.NEED); check("old" not in run(cloud.pick), "ignores an old story"); check(not cloud.safe("../../x") and not cloud.safe(f"{day}-a/b") and not cloud.safe(f"{day}-$(x)"), "refuses strange names")
-branch("claude/big", f"{day}-aaa", cloud.NEED, [(f"engine/stories/{day}-aaa/script.txt", "x" * 300000)]); g("branch", "-r", "-D", "origin/claude/x1"); check("too large" in run(cloud.pick), "refuses oversized files"); g("fetch", "-q", "origin"); g("push", "-q", "origin", ":claude/big"); g("fetch", "-qp", "origin")
+E = lambda s, f: os.path.exists(f"{R}/engine/stories/{s}/{f}"); A = f"{day}-robot"; W = f"{Y}/writer.py"; real = open(W, encoding="utf-8").read()
+def writer(sid, files, code=0): open(W, "w").write(f"import os,sys\nS=os.path.join({R!r},'engine','stories',{sid!r}); os.makedirs(S,exist_ok=True)\nfor f in {list(files)!r}: open(os.path.join(S,f),'w').write('{{}}')\nsys.exit({code})")
+def clear(): [shutil.rmtree(f"{R}/engine/stories/{x}") for x in os.listdir(f"{R}/engine/stories")]
+clock(8); writer(f"{day}-half", ["script.txt"]); check("no story yet" in run(cloud.pick), "ignores an unfinished story"); clear()
+writer(A, cloud.NEED, 3); check("no story yet" in run(cloud.pick), "ignores a story the writer gave up on"); clear(); writer("2020-01-01-old", cloud.NEED); check("no story yet" in run(cloud.pick), "ignores an old story"); clear()
+check(not cloud.safe("../../x") and not cloud.safe(f"{day}-a/b") and not cloud.safe(f"{day}-$(x)"), "refuses strange names"); writer(A, cloud.NEED); check(f"story={A}" in run(cloud.pick), "has today's story written")
 # Sending, with a pretend YouTube
-calls = []; G = dict(videos={}, list=[]); S = f"{R}/engine/stories/{A}"; run(cloud.pick)
+calls = []; G = dict(videos={}, list=[]); S = f"{R}/engine/stories/{A}"
 class YT:
     def get(s, *a, **q): return {"items": [{"status": {"privacyStatus": G["videos"][q["id"]]}}] if q["id"] in G["videos"] else []}
     def find(s, t, since): return "V9" if t in G["list"] else None
@@ -42,6 +36,31 @@ P = json.load(open(f"{S}/posted.json")); check(P["day"] == day and P["video"] ==
 os.remove(f"{S}/posted.json"); os.remove(common.LEDGER); G["list"] = ["Title " + A]; r = run(cloud.send, A); check(len(calls) == 1 and "V9" in r, "a second machine finds the first upload and does not send again")
 got = f"{T}/got"; shutil.copytree(S, got); open(f"{got}/evil.py", "w").write("x"); shutil.rmtree(S); r = run(cloud.keep, A, got); f = g("ls-tree", "-r", "--name-only", "origin/main") if not g("fetch", "-q", "origin") else ""; check(f"{A}/posted.json" in f and f"{A}/review.json" in f and "evil" not in f and "reel.mp4" not in f and ".env" not in f, "saves only the story files and the post")
 check("already on YouTube" in run(cloud.pick), "one Short a day")
-shutil.rmtree(S); B = "backup-07-x"; os.makedirs(f"{R}/engine/stories/{B}"); [open(f"{R}/engine/stories/{B}/{x}", "w").write("{}") for x in cloud.NEED]; [g("push", "-q", "origin", f":{b}") for b in ("claude/x1", "claude/half", "claude/bad")]; g("fetch", "-qp", "origin")
+shutil.rmtree(S); B = "backup-07-x"; os.makedirs(f"{R}/engine/stories/{B}"); [open(f"{R}/engine/stories/{B}/{x}", "w").write("{}") for x in cloud.NEED]; writer("none", [], 3)
 clock(9); r1 = run(cloud.pick); clock(14); r2 = run(cloud.pick); check("no story yet" in r1 and f"story={B}" in r2, "a backup only late in the day"); open(f"{R}/PAUSE", "w").close(); check("PAUSED" in run(cloud.pick), "PAUSE stops the cloud")
+os.remove(f"{R}/PAUSE")
+# The writer, with a pretend model
+open(W, "w", encoding="utf-8").write(real); import writer as w
+S0 = [dict(id="s0", url="https://a.com/1", title="Robot folds 3,294 boxes", outlet="a.com", name="Alpha News", text="Two robots from Acme folded 3,294 boxes in 20 hours at a plant. The company did not say how many boxes came out wrong."), dict(id="s1", url="https://b.com/1", title="Acme robots", outlet="b.com", name="Beta", text="Acme said on Tuesday that its two robots folded 3,294 boxes without a break.")]
+def draft():
+    L = ["These robots never need your lunch break", "Acme says two robots folded 3,294 boxes nonstop."] + ["This is a calm line that says nothing much."] * 9 + ["The company did not say how many boxes came out wrong.", "Follow for one strange AI story a day.", "And it all started with a pile of flat boxes."]
+    return dict(topic="Acme robots", slug="Box Robots!", script=L, claims=[dict(line=1, main=True, quotes=[dict(source="s0", quote="Two robots from Acme folded 3,294 boxes"), dict(source="s1", quote="its two robots folded 3,294 boxes without a break")]), dict(line=11, quotes=[dict(source="s0", quote="The company did not say how many boxes came out wrong")])], no_claim_lines=[0, *range(2, 11), 12, 13], caption="Follow for one strange AI story a day.\n\nTwo robots folded 3,294 boxes. Acme says they did not stop. Nobody has said how many boxes came out wrong, and we could not check that ourselves, so treat it as a claim.\n\nSources: Alpha News and Beta.\n\nThis reel is AI generated.\n\n#robots #ainews")
+def broken(f): d = draft(); f(d); return "; ".join(w.faults(d, S0))
+check(w.faults(draft(), S0) == [], "a sound draft passes: " + "; ".join(w.faults(draft(), S0)))
+check("word for word" in broken(lambda d: d["claims"][0]["quotes"][0].update(quote="Two robots from Acme folded 9,000 boxes")), "catches an invented quote"); check("number" in broken(lambda d: d["script"].__setitem__(1, "Acme says two robots folded 4,000 boxes nonstop.")), "catches a changed number"); check("two different outlets" in broken(lambda d: d["claims"][0]["quotes"].pop()), "the main claim needs two outlets")
+check("neither a claim" in broken(lambda d: d["no_claim_lines"].remove(5)), "catches a line without a source"); check("so it is a claim" in broken(lambda d: d["script"].__setitem__(5, "It costs 900 dollars and that is a lot.")), "a number always needs a source"); check("no dashes" in broken(lambda d: d["script"].__setitem__(5, "This is a line \u2014 with a dash in it, okay.")), "catches dashes"); check("AI generated" in broken(lambda d: d.update(caption=d["caption"].replace("AI generated", "great"))), "the caption must say AI generated"); check("in no article" in broken(lambda d: d.update(caption=d["caption"] + " 777 people")), "catches an invented number in the caption")
+sh = [dict(type=x, **{"from": i}) for i, x in enumerate(["robot", "number", "swarm", "globe", "chip", "coins", "gate", "racks", "models", "network", "case", "questions", "robot"])] + [dict(type="figure", **{"from": 13})]; F = lambda **k: dict(theme="deep", music="wonder", shots=json.loads(json.dumps(sh)), **k)
+f = F(); f["shots"][1]["value"] = 3294; check(w.film_faults(f, draft(), S0) == [], "sound scenes pass: " + "; ".join(w.film_faults(f, draft(), S0))); f["shots"][1]["value"] = 5000; check("not in the story" in str(w.film_faults(f, draft(), S0)), "catches an invented number on screen"); f = F(); f["shots"][2] = dict(type="document", title=["Robots take", "over"], **{"from": 2}); check("real headline" in str(w.film_faults(f, draft(), S0)), "catches an invented headline"); f = F(); f["shots"][3]["type"] = "evil"; f["shots"][4]["labels"] = [dict(text="<script>x</script>")]; q = str(w.film_faults(f, draft(), S0)); check("unknown scene" in q and "only <b>" in q, "refuses unknown scenes and code in labels"); f = F(); f["shots"].pop(); check("the shots end" in str(w.film_faults(f, draft(), S0)), "every line needs a scene")
+# Limits and errors of the free service
+import urllib.error; w.KEY = "GK" * 12; w.time.sleep = lambda s: waits.append(s); waits, used = [], []
+def post(m, b):
+    used.append(m)
+    if m == w.MODELS[0]: raise urllib.error.HTTPError("u", 429, "x", {}, io.BytesIO(("quota " + w.KEY).encode()))
+    return {"steps": [{"type": "thought", "summary": "hm"}, {"type": "model_output", "content": [{"type": "text", "text": "```json\n{\"a\": 1}\n```"}]}]}
+w._post = post; o = io.StringIO()
+with contextlib.redirect_stdout(o): a = w.ask("r", "p")
+check(a == {"a": 1} and used == [w.MODELS[0]] * 3 + [w.MODELS[1]] and w.FULL == {w.MODELS[0]} and w.KEY not in o.getvalue(), "waits at the free limit, then uses the next model, and hides the key")
+R0 = [draft(), {"must_fix": ["line 2: overstated"]}, draft(), {"must_fix": [], "summary": "fine"}]; w.ask = lambda *a, **k: R0.pop(0)
+with contextlib.redirect_stdout(io.StringIO()): d = w.write(S0)
+check(d and d["review"] == "fine" and not R0, "a draft the reviewer rejects is written again"); os.makedirs(f"{R}/engine/stories", exist_ok=True); sid = w.save(d, S0, {"age_hours": 5}); fx = common.load(f"{common.STORIES}/{sid}/facts.json"); check(sid == f"{day}-box-robots" and cloud.safe(sid) and fx["claims"][0]["source_ids"] == ["s0", "s1"] and "3,294" in fx["claims"][0]["evidence"] and fx["sources"][0]["publisher"] == "Alpha News", "saves the story in the form the quality gate reads")
 print(f"\n{n} checks, " + ("all passed" if not bad else f"{bad} FAILED")); sys.exit(bool(bad))

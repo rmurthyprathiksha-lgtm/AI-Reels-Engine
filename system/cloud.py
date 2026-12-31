@@ -1,8 +1,8 @@
 """The cloud side, run by .github/workflows/reel.yml on GitHub's computers. The owner's PC is not needed.
-  python cloud.py pick          today's story from the writer's branch, else a backup late in the day   -> engine/stories/ID
+  python cloud.py pick          has today's story written, or takes a backup late in the day   -> engine/stories/ID
   python cloud.py send ID       put it on YouTube, to go public at the time in the timetable
   python cloud.py keep ID DIR   save what was posted, so it is never posted or covered again
-The writer reads strangers' web pages, so nothing it sends is trusted: only the few files named here are taken from its branch, and it never sees a key."""
+The YouTube key exists only in the step "send", which runs nothing but our own code from main."""
 import re, subprocess, sys
 from common import *
 FILES = ("script.txt", "caption.txt", "facts.json", "film.json", "hooks.txt", "custom.js", "say.json", "review.json"); NEED = FILES[:4] + ("review.json",)
@@ -16,33 +16,17 @@ def done():
     """Everything already posted, by story."""
     import glob; return {os.path.basename(os.path.dirname(p)): load(p) for p in glob.glob(f"{STORIES}/*/posted.json")}
 def safe(sid): return bool(re.fullmatch(f"{DAY}|{BACKUP}", sid))
-def offers():
-    """(branch, story) for every finished story on the writer's branches, newest branch first."""
-    out = []
-    for b in git("for-each-ref", "--sort=-committerdate", "--format=%(refname)", "refs/remotes/origin/claude/").decode().split():
-        have = {}
-        for p in git("ls-tree", "-r", "-z", "--name-only", b, "engine/stories/").decode("utf-8", "replace").split("\0"):
-            q = p.split("/")
-            if len(q) == 4 and safe(q[2]): have.setdefault(q[2], set()).add(q[3])
-        out += [(b, s) for s, f in sorted(have.items()) if set(NEED) <= f]
-    return out
-def take(branch, sid):
-    S = f"{STORIES}/{sid}"; os.makedirs(S, exist_ok=True)
-    for n in FILES:
-        p = f"{branch}:engine/stories/{sid}/{n}"
-        try: size = int(git("cat-file", "-s", p))
-        except subprocess.CalledProcessError: continue
-        if size > 200_000: raise SystemExit(f"{n} is too large")
-        open(f"{S}/{n}", "wb").write(git("cat-file", "blob", p))
 def pick():
+    """Is there anything to do? Then have today's story written. If that fails late in the day, use a backup."""
     if paused(): return print("PAUSED"), tell(story="")
     D = done()
     if any(v["day"] == today() for v in D.values()): return print("today's Short is already on YouTube"), tell(story="")
-    O = [(b, s) for b, s in offers() if s not in D]; new = [(b, s) for b, s in O if s.startswith(today())]
-    if not new and now().hour >= LAST:
-        new = [(None, s) for s in sorted(os.listdir(STORIES)) if re.fullmatch(BACKUP, s) and s not in D and all(os.path.exists(f"{STORIES}/{s}/{n}") for n in NEED)] or [(b, s) for b, s in O if s.startswith("backup-")]; print("no story for today, using a backup" if new else "")
-    if not new: return print("no story yet"), tell(story="")
-    b, s = new[0]; b and take(b, s); tell(story=s)
+    full = lambda s: s not in D and all(os.path.exists(f"{STORIES}/{s}/{n}") for n in NEED); L = sorted(os.listdir(STORIES)); new = [s for s in L if re.fullmatch(DAY, s) and s.startswith(today()) and full(s)]
+    if not new:
+        r = subprocess.run([sys.executable, f"{SYS}/writer.py"]).returncode; new = [s for s in sorted(os.listdir(STORIES)) if re.fullmatch(DAY, s) and s.startswith(today()) and full(s)] if r == 0 else []
+    if not new and now().hour >= LAST: new = [s for s in L if re.fullmatch(BACKUP, s) and full(s)]; print("no story for today, using a backup" if new else "")
+    if not new: print("::warning::no story yet, the next run tries again"); return tell(story="")
+    tell(story=new[0])
 def connect():
     import youtube; k = youtube.keys()
     if not k or not k.get("CHANNEL"): raise SystemExit("NOT CONNECTED: the YOUTUBE_ENV secret is missing or incomplete")

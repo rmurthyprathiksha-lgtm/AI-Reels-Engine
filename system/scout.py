@@ -53,7 +53,7 @@ if __name__ == "__main__":
         k = toks(i["title"]); best = max(groups, key=lambda g: len(k & g["k"]) / max(3, min(len(k), len(g["k"]))), default=None)
         if best and len(k & best["k"]) >= 3 and len(k & best["k"]) / max(3, min(len(k), len(best["k"]))) >= .5: best["items"].append(i)
         else: groups.append({"k": k, "items": [i]})
-    used = [toks(e.get("topic", "") + " " + e.get("title", "")) for e in ledger() if e["kind"] in ("made", "posted")]; learn = load(f"{SYS}/learned.json", {}); out = []
+    used = [toks(e.get("topic", "") + " " + e.get("title", "")) for e in ledger() if e["kind"] in ("made", "posted")] + [toks(load(f"{STORIES}/{s}/facts.json", {}).get("topic", "")) for s in os.listdir(STORIES)]; learn = load(f"{SYS}/learned.json", {}); out = []
     for g in groups:
         I = g["items"]; lead = next((i for i in I if i["primary"]), I[0]); T = " ".join(i["title"] for i in I[:4]); outlets = sorted({i["outlet"] for i in I}); pts = max(i["points"] for i in I); age = min((N - i["date"]).total_seconds() / 3600 for i in I)
         sc = {"fresh": round(3 * math.exp(-max(0, age) / 30), 2), "traction": round(min(3, math.log10(1 + pts)) + min(3, 1.3 * math.log2(len(outlets))), 2), "surprise": round(min(3, sum(w for p, w in WOW.items() if re.search(p, lead["title"], re.I))), 2), "dull": -2.5 if DULL.search(T) else 0, "sensitive": -9 if AVOID.search(T) else 0, "repeat": -9 if any(len(g["k"] & u) >= max(3, .5 * len(g["k"])) for u in used) else 0, "learned": round(sum(v for w, v in learn.get("word_boost", {}).items() if re.search(rf"\b{re.escape(w)}", T, re.I)), 2)}
