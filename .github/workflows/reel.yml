@@ -11,7 +11,7 @@ on:
     paths: ["engine/*", "engine/lib/**", "system/*.py", ".github/workflows/reel.yml"]
 permissions: {}
 concurrency: { group: "reel-${{ github.event_name == 'push' && github.sha || 'daily' }}" }
-env: { TZ: Europe/Paris, PYTHONUTF8: "1" }
+env: { TZ: Europe/Paris, PYTHONUTF8: "1", LIVE: "no" } # LIVE "no": the timer only reports that it started. "yes": it makes and posts the day's reel.
 jobs:
   write: # finds, writes and checks the story. It can read the AI keys and nothing else.
     runs-on: ubuntu-latest
@@ -30,7 +30,7 @@ jobs:
           python3 -m venv ~/ai && ~/ai/bin/pip install -q -r "$GITHUB_WORKSPACE/engine/requirements-writer.txt"
       - id: pick
         env: { EVENT: "${{ github.event_name }}", JOB: "${{ inputs.trial && 'trial' || 'pick' }}", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
-        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; else ~/ai/bin/python system/cloud.py "$JOB"; fi
+        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; elif [ "$EVENT" = schedule ] && [ "$LIVE" != yes ]; then echo "::notice::the timer works, LIVE is not yes, nothing made or posted"; else ~/ai/bin/python system/cloud.py "$JOB"; fi
       - if: steps.pick.outputs.story
         uses: actions/upload-artifact@v4
         with: { name: story, path: "engine/stories/${{ steps.pick.outputs.story }}", retention-days: 5 }
