@@ -2,11 +2,7 @@
 name: Daily reel
 on:
   schedule: # UTC. Several tries, because GitHub can start late and the writer can be slow. Later runs stop at once when the day is done.
-    - cron: "23 5 * * *"
-    - cron: "23 6 * * *"
-    - cron: "23 8 * * *"
-    - cron: "23 10 * * *"
-    - cron: "23 12 * * *"
+    - cron: "41 5,6,8,10,11,12,13 * * *"
   workflow_dispatch:
     inputs:
       trial: { description: "Trial: make a reel but do not post it", type: boolean, default: true }

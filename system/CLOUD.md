@@ -9,7 +9,7 @@
 | send | Uploads to YouTube with the AI label, to go public at the time in `youtube_times` in `config.example.json` | `YOUTUBE_ENV` |
 | keep | Saves the story and its link in the repo, so it is never posted twice | none |
 
-It starts at about 6:23 Paris time in winter and tries again four times until about 13:23. When the day's Short is up, later runs stop at once. If no story passes by the last run, a story called `backup-NN-name` in `engine/stories/` is used, if there is one.
+It starts at about 6:41 Paris time in winter and tries again six times until about 14:41. When the day's Short is up, later runs stop at once. If no story passes by the last run, a story called `backup-NN-name` in `engine/stories/` is used, if there is one.
 
 ## Set up once
 
