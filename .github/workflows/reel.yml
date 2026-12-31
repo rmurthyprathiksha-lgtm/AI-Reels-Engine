@@ -8,6 +8,8 @@ on:
     - cron: "23 10 * * *"
     - cron: "23 12 * * *"
   workflow_dispatch:
+    inputs:
+      trial: { description: "Trial: make a reel but do not post it", type: boolean, default: true }
   push: # a change to the engine is tested on a story that exists. This never sends anything.
     branches: [main]
     paths: ["engine/*", "engine/lib/**", "system/*.py", ".github/workflows/reel.yml"]
@@ -31,8 +33,8 @@ jobs:
           (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) & cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent && node node_modules/esbuild/install.js; wait; command -v ffmpeg google-chrome
           python3 -m venv ~/ai && ~/ai/bin/pip install -q -r "$GITHUB_WORKSPACE/engine/requirements-writer.txt"
       - id: pick
-        env: { EVENT: "${{ github.event_name }}", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
-        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; else ~/ai/bin/python system/cloud.py pick; fi
+        env: { EVENT: "${{ github.event_name }}", JOB: "${{ inputs.trial && 'trial' || 'pick' }}", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; else ~/ai/bin/python system/cloud.py "$JOB"; fi
       - if: steps.pick.outputs.story
         uses: actions/upload-artifact@v4
         with: { name: story, path: "engine/stories/${{ steps.pick.outputs.story }}", retention-days: 5 }
@@ -130,7 +132,7 @@ jobs:
             engine/stories/${{ needs.write.outputs.story }}/cover.jpg
   send: # the only place with the YouTube key. It runs only our own code from main.
     needs: [write, make]
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' && !inputs.trial
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: youtube

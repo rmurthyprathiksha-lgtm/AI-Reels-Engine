@@ -1,5 +1,6 @@
 """The cloud side, run by .github/workflows/reel.yml on GitHub's computers. The owner's PC is not needed.
   python cloud.py pick          has today's story written, or takes a backup late in the day   -> engine/stories/ID
+  python cloud.py trial         writes a real story under the name trial-..., which "send" always refuses
   python cloud.py send ID       put it on YouTube, to go public at the time in the timetable
   python cloud.py keep ID DIR   save what was posted, so it is never posted or covered again
 The YouTube key exists only in the step "send", which runs nothing but our own code from main."""
@@ -27,6 +28,11 @@ def pick():
     if not new and now().hour >= LAST: new = [s for s in L if re.fullmatch(BACKUP, s) and full(s)]; print("no story for today, using a backup" if new else "")
     if not new: print("::warning::no story yet, the next run tries again"); return tell(story="")
     tell(story=new[0])
+def trial():
+    if paused(): return print("PAUSED"), tell(story="")
+    r = subprocess.run([sys.executable, f"{SYS}/writer.py"], env={**os.environ, "STORY_DAY": "trial"}).returncode; L = [s for s in sorted(os.listdir(STORIES)) if s.startswith("trial-") and all(os.path.exists(f"{STORIES}/{s}/{n}") for n in NEED)]
+    if r or not L: raise SystemExit("::error::the trial story was not written, see the message above")
+    tell(story=L[-1])
 def connect():
     import youtube; k = youtube.keys()
     if not k or not k.get("CHANNEL"): raise SystemExit("NOT CONNECTED: the YOUTUBE_ENV secret is missing or incomplete")
@@ -52,5 +58,5 @@ def keep(sid, d):
     if git("diff", "--cached", "--name-only"): git("commit", "-q", "-m", f"Posted {sid}"); git("push", "-q", "origin", "HEAD:main"); print("saved", sid)
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) != {"pick": 1, "send": 2, "keep": 3}.get(a[0] if a else ""): raise SystemExit(__doc__)
-    {"pick": pick, "send": send, "keep": keep}[a[0]](*a[1:])
+    if len(a) != {"pick": 1, "trial": 1, "send": 2, "keep": 3}.get(a[0] if a else ""): raise SystemExit(__doc__)
+    {"pick": pick, "trial": trial, "send": send, "keep": keep}[a[0]](*a[1:])

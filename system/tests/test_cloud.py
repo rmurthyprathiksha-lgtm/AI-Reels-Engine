@@ -22,6 +22,7 @@ def clear(): [shutil.rmtree(f"{R}/engine/stories/{x}") for x in os.listdir(f"{R}
 clock(8); writer(f"{day}-half", ["script.txt"]); check("no story yet" in run(cloud.pick), "ignores an unfinished story"); clear()
 writer(A, cloud.NEED, 3); check("no story yet" in run(cloud.pick), "ignores a story the writer gave up on"); clear(); writer("2020-01-01-old", cloud.NEED); check("no story yet" in run(cloud.pick), "ignores an old story"); clear()
 check(not cloud.safe("../../x") and not cloud.safe(f"{day}-a/b") and not cloud.safe(f"{day}-$(x)"), "refuses strange names"); writer(A, cloud.NEED); check(f"story={A}" in run(cloud.pick), "has today's story written")
+r = run(cloud.trial); check("not written" in r, "a trial without a trial story stops"); writer("trial-x", cloud.NEED); r = run(cloud.trial); check("story=trial-x" in r and not cloud.safe("trial-x"), "a trial story can never be sent"); shutil.rmtree(f"{R}/engine/stories/trial-x"); writer(A, cloud.NEED)
 # Sending, with a pretend YouTube
 calls = []; G = dict(videos={}, list=[]); S = f"{R}/engine/stories/{A}"
 class YT:

@@ -17,7 +17,7 @@ It starts at about 6:23 Paris time in winter and tries again four times until ab
 2. In the repo on GitHub: Settings, Environments. Make `writer` with the secret `GEMINI_API_KEY` and, if Claude should write, `ANTHROPIC_API_KEY`. Make `youtube` with the secret `YOUTUBE_ENV`. Under "Deployment branches" choose "Selected branches" and add `main`, for both.
 3. For `YOUTUBE_ENV`: connect with `system/connect_youtube.py`, then run `python system/copy_key.py`. It puts the value on the clipboard for two minutes without showing it. Paste it into the secret.
 4. Claude costs money for each story, everything else is free. The writer stops using Claude after 1.50 dollars in one run (`LIMIT`) and goes on with Gemini. Also set a monthly limit where the key was made. Without a Claude key it runs on Gemini alone.
-5. Actions, Daily reel, Run workflow. This is a real run: it posts if everything passes.
+5. Actions, Daily reel, Run workflow. With "Trial" ticked it makes a reel and posts nothing; the video is under "reel" at the bottom of the run. Without the tick it is a real run: it posts if everything passes.
 
 ## Stop it
 
