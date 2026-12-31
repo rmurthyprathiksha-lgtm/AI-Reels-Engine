@@ -12,10 +12,10 @@ on:
     branches: [main]
     paths: ["engine/*", "engine/lib/**", "system/*.py", ".github/workflows/reel.yml"]
 permissions: {}
-concurrency: { group: "reel-${{ github.event_name == 'push' && 'test' || 'daily' }}" }
+concurrency: { group: "reel-${{ github.event_name == 'push' && github.sha || 'daily' }}" }
 env: { TZ: Europe/Paris, PYTHONUTF8: "1" }
 jobs:
-  write: # finds, writes and checks the story. Its only key is the free Gemini one.
+  write: # finds, writes and checks the story. It can read the AI keys and nothing else.
     runs-on: ubuntu-latest
     timeout-minutes: 50
     environment: writer
@@ -29,17 +29,18 @@ jobs:
       - name: Install
         run: |
           (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) & cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent && node node_modules/esbuild/install.js; wait; command -v ffmpeg google-chrome
+          python3 -m venv ~/ai && ~/ai/bin/pip install -q -r "$GITHUB_WORKSPACE/engine/requirements-writer.txt"
       - id: pick
-        env: { EVENT: "${{ github.event_name }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
-        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; else python3 system/cloud.py pick; fi
+        env: { EVENT: "${{ github.event_name }}", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; else ~/ai/bin/python system/cloud.py pick; fi
       - if: steps.pick.outputs.story
         uses: actions/upload-artifact@v4
         with: { name: story, path: "engine/stories/${{ steps.pick.outputs.story }}", retention-days: 5 }
-  make: # voice, video and quality gate. No key in here.
+  voice: # speaks the text, listens back, mixes the sound. No key in here, nor in the next two.
     needs: write
     if: needs.write.outputs.story
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 30
     permissions: { contents: read }
     env: { STORY: "${{ needs.write.outputs.story }}" }
     steps:
@@ -59,13 +60,59 @@ jobs:
           pip install -q -r engine/requirements.txt -r engine/requirements-cloud.txt &
           (cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent && node node_modules/esbuild/install.js) &
           python3 engine/get_models.py stock & wait
-          command -v ffmpeg google-chrome node; mkdir -p reels; rm -rf "engine/stories/$STORY/voice"
-      - name: Make the reel
+          command -v ffmpeg node; rm -rf "engine/stories/$STORY/voice"
+      - name: Voice and sound
         run: |
-          cd engine; s=$SECONDS
-          python make.py "$STORY" voice 2>&1 | tee ../make.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "::error::voice: $(tail -c 700 ../make.log | tr '\n' ' ')"; exit 1; }
-          python make.py "$STORY" render 2>&1 | tee ../make.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "::error::render: $(tail -c 700 ../make.log | tr '\n' ' ')"; exit 1; }
-          echo "::notice::made $STORY in $((SECONDS - s)) s. $(grep -o 'rendered.*' ../make.log)"
+          cd engine; s=$SECONDS; python make.py "$STORY" prepare 2>&1 | tee ../make.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "::error::voice: $(tail -c 700 ../make.log | tr '\n' ' ')"; exit 1; }
+          echo "::notice::voice and sound in $((SECONDS - s)) s"
+      - uses: actions/upload-artifact@v4
+        with: { name: film, path: "engine/out/${{ needs.write.outputs.story }}", retention-days: 5 }
+      - uses: actions/upload-artifact@v4
+        with: { name: voiced, path: "engine/stories/${{ needs.write.outputs.story }}", retention-days: 5 }
+  draw: # these computers have no graphics chip and are slow, so eight of them share the pictures
+    needs: [write, voice]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: { contents: read }
+    strategy: { matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    env: { STORY: "${{ needs.write.outputs.story }}", PART: "${{ matrix.part }}" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v5
+        with: { name: film, path: "engine/out/${{ needs.write.outputs.story }}" }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22", cache: npm, cache-dependency-path: engine/package-lock.json }
+      - name: Draw
+        run: |
+          (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) & (cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent) & wait; command -v ffmpeg google-chrome
+          cd engine; python3 make.py "$STORY" part "$PART/8" 2>&1 | tee ../make.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "::error::part $PART: $(tail -c 700 ../make.log | tr '\n' ' ')"; exit 1; }
+          echo "::notice::$(grep -o 'rendered part.*' ../make.log)"
+      - uses: actions/upload-artifact@v4
+        with: { name: "part-${{ matrix.part }}", path: "engine/work/seg-${{ needs.write.outputs.story }}", retention-days: 1 }
+  make: # joins the parts and runs the quality gate
+    needs: [write, voice, draw]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read }
+    env: { STORY: "${{ needs.write.outputs.story }}" }
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v5
+        with: { name: voiced, path: "engine/stories/${{ needs.write.outputs.story }}" }
+      - uses: actions/download-artifact@v5
+        with: { name: film, path: "engine/out/${{ needs.write.outputs.story }}" }
+      - uses: actions/download-artifact@v5
+        with: { pattern: "part-*", merge-multiple: true, path: "engine/work/seg-${{ needs.write.outputs.story }}" }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: "engine/requirements*.txt" }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22", cache: npm, cache-dependency-path: engine/package-lock.json }
+      - name: Join
+        run: |
+          (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) & pip install -q -r engine/requirements.txt -r engine/requirements-cloud.txt & (cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent) & wait; mkdir -p reels
+          cd engine; python make.py "$STORY" finish 8 2>&1 | tee ../make.log; [ "${PIPESTATUS[0]}" = 0 ] || { echo "::error::join: $(tail -c 700 ../make.log | tr '\n' ' ')"; exit 1; }
       - name: Quality gate
         env: { EVENT: "${{ github.event_name }}" }
         run: |

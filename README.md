@@ -12,7 +12,7 @@ It starts in **practice mode**: nothing is posted until `mode` in `system/config
 | `engine/` | Voice, 3D scenes, sound and video. Start with `SCENES.md` |
 | `engine/stories/` | The source of each reel |
 
-## Run it in the cloud, for free
+## Run it in the cloud
 `.github/workflows/reel.yml` makes a reel every day and schedules it on YouTube without any PC. See [system/CLOUD.md](system/CLOUD.md).
 
 ## Not in this repo, on purpose

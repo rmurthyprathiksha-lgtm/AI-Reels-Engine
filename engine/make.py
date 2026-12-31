@@ -3,6 +3,7 @@
   python make.py ID draft     rough timing without a voice, then stills. For the cloud writer
   python make.py ID stills    bundle and make stories/ID/stills.jpg for review
   python make.py ID render    render, mix, join        -> stories/ID/reel.mp4 + cover.jpg
+  python make.py ID prepare   voice, bundle and sound, then "part 0/8" ... "part 7/8" on any computer, then "finish 8". For the cloud
   python make.py ID all       the three above, then the quality gate
 """
 import json, os, shutil, subprocess, sys, time
@@ -21,8 +22,12 @@ def voice(s):
     sys.exit("STOPPED: some lines are still misread after 4 tries. Reword them, or respell a hard name in say.json")
 def bundle(i): sh("node", "bundle.mjs", i)
 def render(i, s):
-    bundle(i); a = f"out/{i}/mix.wav"; m = subprocess.Popen([PY, "mix.py", s, a]); r = sh("node", "render.mjs", i, str(CFG["render_workers"]), ok=(0, 4))
+    bundle(i); m = subprocess.Popen([PY, "mix.py", s, f"out/{i}/mix.wav"]); r = draw(i)
     if m.wait(): sys.exit("STOPPED: sound mix failed")
+    pack(i, s, r)
+def draw(i, *a): return sh("node", "render.mjs", i, str(CFG["render_workers"]), *a, ok=(0, 4))
+def pack(i, s, r):
+    a = f"out/{i}/mix.wav"
     sh("ffmpeg", "-v", "error", "-y", "-i", f"out/{i}/video.mp4", "-i", a, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", f"{s}/reel.mp4"); shutil.copy(f"out/{i}/cover.jpg", f"{s}/cover.jpg")
     if r: sys.exit("STOPPED: fix the layout problems above, then render again")
 if __name__ == "__main__":
@@ -31,5 +36,8 @@ if __name__ == "__main__":
     if what == "draft": sh(PY, "draft.py", s)
     if what in ("stills", "draft"): bundle(i); sh("node", "stills.mjs", i)
     if what in ("render", "all"): render(i, s)
+    if what == "prepare": voice(s); bundle(i); sh(PY, "mix.py", s, f"out/{i}/mix.wav")
+    if what == "part": draw(i, sys.argv[3])
+    if what == "finish": pack(i, s, draw(i, "join", sys.argv[3]))
     if what == "all": sh(PY, "../system/gate.py", i, ok=(0, 1))
     print(f"{what} finished in {time.time() - t:.0f} s")

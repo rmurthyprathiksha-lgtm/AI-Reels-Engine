@@ -60,6 +60,19 @@ def post(m, b):
 w._post = post; o = io.StringIO()
 with contextlib.redirect_stdout(o): a = w.ask("r", "p")
 check(a == {"a": 1} and used == [w.MODELS[0]] * 3 + [w.MODELS[1]] and w.FULL == {w.MODELS[0]} and w.KEY not in o.getvalue(), "waits at the free limit, then uses the next model, and hides the key")
+w.FULL.clear(); w.CLAUDE_KEY = "CK" * 12; used.clear(); say = []
+def claude(*a):
+    x = say.pop(0)
+    if isinstance(x, Exception): raise x
+    return x
+w._claude = claude; say += ['Here it is:\n```json\n{"b": 2}\n```']
+def asked():
+    o = io.StringIO()
+    with contextlib.redirect_stdout(o): a = w.ask("r", "p")
+    return a, o.getvalue()
+check(asked()[0] == {"b": 2} and not used, "Claude writes when its key is there"); say += ["no", "{}"]; check(asked()[0] == {} and not used, "asks Claude again after a broken answer")
+say += [RuntimeError("no credit for " + w.CLAUDE_KEY)]; k = w.CLAUDE_KEY; a, o = asked(); check(a == {"a": 1} and used and k not in o and "no credit" not in o and not w.CLAUDE_KEY, "the free model takes over when Claude fails, and the reason stays out of the public log")
+w.CLAUDE_KEY = k; w.spent[0] = 9; a, o = asked(); check(a == {"a": 1} and "spending limit" in o, "the free model takes over at the spending limit"); w.spent[0] = 0
 R0 = [draft(), {"must_fix": ["line 2: overstated"]}, draft(), {"must_fix": [], "summary": "fine"}]; w.ask = lambda *a, **k: R0.pop(0)
 with contextlib.redirect_stdout(io.StringIO()): d = w.write(S0)
 check(d and d["review"] == "fine" and not R0, "a draft the reviewer rejects is written again"); os.makedirs(f"{R}/engine/stories", exist_ok=True); sid = w.save(d, S0, {"age_hours": 5}); fx = common.load(f"{common.STORIES}/{sid}/facts.json"); check(sid == f"{day}-box-robots" and cloud.safe(sid) and fx["claims"][0]["source_ids"] == ["s0", "s1"] and "3,294" in fx["claims"][0]["evidence"] and fx["sources"][0]["publisher"] == "Alpha News", "saves the story in the form the quality gate reads")

@@ -1,4 +1,5 @@
-"""Writes the day's story with a free AI model, for the cloud.   GEMINI_API_KEY=... python writer.py
+"""Writes the day's story, for the cloud.   ANTHROPIC_API_KEY=... GEMINI_API_KEY=... python writer.py   (one is enough)
+Claude writes when its key is there. Gemini is the free backup, and writes alone when there is no Claude key.
 The model only ever returns data. This script checks it: every claim needs a sentence that really stands in the article it names, every number
 must be in the evidence, a second call reviews the text without having written it, and the scenes are drawn and looked at. No code from the model is run."""
 import base64, html, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, xml.etree.ElementTree as ET
@@ -7,7 +8,32 @@ MODELS = ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"); FULL
 API = "https://generativelanguage.googleapis.com/v1beta/interactions"
 KEY = os.environ.pop("GEMINI_API_KEY", "").strip()  # taken out of the environment, so no other program started here can see it
 UA = {"User-Agent": "Mozilla/5.0 (compatible; feed reader)"}; calls = [0]; dom = lambda u: ".".join((urllib.parse.urlparse(u).hostname or "").split(".")[-2:])
+CLAUDE_KEY = os.environ.pop("ANTHROPIC_API_KEY", "").strip(); CLAUDE, LIMIT, spent = "claude-opus-5-6", 1.5, [0.]  # dollars in one run, then the free model takes over
 class Stop(Exception): pass
+def as_json(t):
+    t = re.sub(r"^```(?:json)?|```$", "", t.strip(), flags=re.M); return json.loads(t[t.index("{"):t.rindex("}") + 1])
+def _claude(role, prompt, image=None):
+    """One answer from Claude, through the official library."""
+    import anthropic
+    I = ([{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(open(image, "rb").read()).decode()}}] if image else []) + [{"type": "text", "text": prompt}]
+    with anthropic.Anthropic(api_key=CLAUDE_KEY).beta.messages.stream(model=CLAUDE, max_tokens=32000, system=role, messages=[{"role": "user", "content": I}], output_config={"effort": "medium"}, betas=["server-side-fallback-2026-07-01"], fallbacks="default") as s: a = s.get_final_message()
+    spent[0] += (a.usage.input_tokens * 4 + a.usage.output_tokens * 20) / 1e6
+    if a.stop_reason != "end_turn": raise ValueError(f"stopped with {a.stop_reason}")
+    return "".join(b.text for b in a.content if b.type == "text")
+def ask_claude(role, prompt, image):
+    """Claude's answer, or None when the free model has to take over. Errors are named without their text, because the log is public."""
+    global CLAUDE_KEY
+    for k in range(2):
+        if not CLAUDE_KEY: return None
+        if spent[0] >= LIMIT: print("::warning::writer: the spending limit for one run is reached, the free model goes on"); CLAUDE_KEY = ""; return None
+        count()
+        try: return as_json(_claude(role, prompt, image))
+        except ValueError: print("Claude's answer was not usable JSON")
+        except Exception as e: print(f"::warning::writer: Claude is not available ({type(e).__name__} {getattr(e, 'status_code', '')}), the free model goes on"); CLAUDE_KEY = ""
+    return None
+def count():
+    calls[0] += 1
+    if calls[0] > 40: raise Stop("too many questions to the model")
 def _post(model, body):
     q = urllib.request.Request(API, data=json.dumps({"model": model, **body}).encode(), headers={"x-goog-api-key": KEY, "Content-Type": "application/json", "Api-Revision": "2026-05-20"})
     with urllib.request.urlopen(q, timeout=240) as r: return json.load(r)
@@ -18,16 +44,18 @@ def text_of(a):
         if t.strip(): return t
     return a.get("output_text") or ""
 def ask(role, prompt, image=None):
-    """One question, answered as JSON. Waits when the free limit is hit, then tries the next model."""
+    """One question, answered as JSON. Claude first. The free service waits when its limit is hit, then tries the next model."""
+    a = ask_claude(role, prompt, image)
+    if a is not None: return a
+    if not KEY: raise Stop("Claude did not answer and there is no GEMINI_API_KEY as a backup")
     I = [{"type": "text", "text": prompt}] + ([{"type": "image", "data": base64.b64encode(open(image, "rb").read()).decode(), "mime_type": "image/jpeg"}] if image else []); last = ""
     for model in [m for m in MODELS if m not in FULL]:
         for wait in (20, 65, 0):
             time.sleep(max(0, 13 - (time.time() - last_call[0]))); last_call[0] = time.time()
-            calls[0] += 1
-            if calls[0] > 40: raise Stop("too many questions to the model")
+            count()
             try:
                 t = text_of(_post(model, {"system_instruction": role, "input": I, "response_format": {"type": "text", "mime_type": "application/json"}, "generation_config": {"thinking_level": "high", "max_output_tokens": 30000}}))
-                return json.loads(re.sub(r"^```(?:json)?|```$", "", t.strip(), flags=re.M))
+                return as_json(t)
             except urllib.error.HTTPError as e:
                 last = f"{model} said {e.code}: " + re.sub(r"\s+", " ", e.read().decode("utf-8", "replace"))[:250].replace(KEY or "\0", "[hidden]")
                 if e.code in (400, 401, 403, 404): break
@@ -166,7 +194,7 @@ def save(d, S, c):
     json.dump({"verdict": "pass", "summary": d["review"], "at": now().isoformat(timespec="seconds"), "script_sha": sha(f"{D}/script.txt"), "caption_sha": sha(f"{D}/caption.txt")}, open(f"{D}/review.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False); return sid
 def main():
     import shutil
-    if not KEY: raise Stop("NOT CONNECTED: the GEMINI_API_KEY secret is missing")
+    if not KEY and not CLAUDE_KEY: raise Stop("NOT CONNECTED: the secrets ANTHROPIC_API_KEY and GEMINI_API_KEY are both missing")
     subprocess.run([sys.executable, f"{SYS}/scout.py"], check=True, cwd=SYS); C = [c for c in load(f"{SYS}/candidates.json")["candidates"] if c["why"]["sensitive"] == 0 and c["why"]["repeat"] == 0][:20]
     past = [load(f"{STORIES}/{s}/facts.json", {}).get("topic", "") for s in sorted(os.listdir(STORIES))]
     r = ask(SAFE + "You choose stories for a page with one strange, true AI story a day. Answer only with JSON.", "<article>\n" + "\n".join(f'{i}: {c["title"]} ({", ".join(c["outlets"][:4])})' for i, c in enumerate(C)) + f'\n</article>\nPick the 5 best, best first: would a stranger stop scrolling for it, can it be shown in 3D, can it be checked today. Skip deaths, crime against people, politics, elections, war, health or money advice, share prices, private people, and accusations against a named person. Skip these, already told: {past}. Answer as {{"best": [3, 0]}}')

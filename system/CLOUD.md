@@ -1,11 +1,11 @@
-# Running in the cloud, for free
+# Running in the cloud
 
 `.github/workflows/reel.yml` runs on GitHub's computers, which are free for a public repo. No PC has to be on.
 
 | Step | Does | Key it can read |
 |---|---|---|
-| write | Finds the day's AI story, reads at least two outlets, writes and checks the text, chooses the 3D scenes (`system/writer.py`, Gemini free tier) | `GEMINI_API_KEY` |
-| make | Voice, video, quality gate | none |
+| write | Finds the day's AI story, reads at least two outlets, writes and checks the text, chooses the 3D scenes (`system/writer.py`: Claude, with free Gemini as the backup) | `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` |
+| voice, draw, make | Voice and sound, then the pictures on eight computers at once, then joining and the quality gate | none |
 | send | Uploads to YouTube with the AI label, to go public at the time in `youtube_times` in `config.example.json` | `YOUTUBE_ENV` |
 | keep | Saves the story and its link in the repo, so it is never posted twice | none |
 
@@ -14,9 +14,10 @@ It starts at about 6:23 Paris time in winter and tries again four times until ab
 ## Set up once
 
 1. Make a free Gemini key at https://aistudio.google.com/apikey with a personal Google account. Do not turn on billing: without it nothing can be charged.
-2. In the repo on GitHub: Settings, Environments. Make `writer` with the secret `GEMINI_API_KEY`, and `youtube` with the secret `YOUTUBE_ENV`. Under "Deployment branches" choose "Selected branches" and add `main`, for both.
+2. In the repo on GitHub: Settings, Environments. Make `writer` with the secret `GEMINI_API_KEY` and, if Claude should write, `ANTHROPIC_API_KEY`. Make `youtube` with the secret `YOUTUBE_ENV`. Under "Deployment branches" choose "Selected branches" and add `main`, for both.
 3. For `YOUTUBE_ENV`: connect with `system/connect_youtube.py`, then run `python system/copy_key.py`. It puts the value on the clipboard for two minutes without showing it. Paste it into the secret.
-4. Actions, Daily reel, Run workflow. This is a real run: it posts if everything passes.
+4. Claude costs money for each story, everything else is free. The writer stops using Claude after 1.50 dollars in one run (`LIMIT`) and goes on with Gemini. Also set a monthly limit where the key was made. Without a Claude key it runs on Gemini alone.
+5. Actions, Daily reel, Run workflow. This is a real run: it posts if everything passes.
 
 ## Stop it
 
