@@ -15,7 +15,7 @@ env: { TZ: Europe/Paris, PYTHONUTF8: "1" }
 jobs:
   write: # finds, writes and checks the story. It can read the AI keys and nothing else.
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     environment: writer
     permissions: { contents: read }
     outputs: { story: "${{ steps.pick.outputs.story }}" }

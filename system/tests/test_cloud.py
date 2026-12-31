@@ -61,6 +61,16 @@ def post(m, b):
 w._post = post; o = io.StringIO()
 with contextlib.redirect_stdout(o): a = w.ask("r", "p")
 check(a == {"a": 1} and used == [w.MODELS[0]] * 3 + [w.MODELS[1]] and w.FULL == {w.MODELS[0]} and w.KEY not in o.getvalue(), "waits at the free limit, then uses the next model, and hides the key")
+w.FULL.clear(); used.clear(); lv = []
+def slow(m, b):
+    used.append(m); lv.append(b["generation_config"]["thinking_level"])
+    if m != w.MODELS[-1]: raise TimeoutError("slow")
+    return {"steps": [{"content": [{"type": "text", "text": "{}"}]}]}
+w._post = slow
+with contextlib.redirect_stdout(io.StringIO()):
+    try: w.ask("r", "p", use="good"); g0 = False
+    except w.Stop: g0 = True
+check(g0 and used == [w.MODELS[0]] * 2 + [w.MODELS[1]] * 2 and lv == ["high", "medium"] * 2, "a slow model gets one more try, and facts never go to the small one"); w.FULL.clear(); used.clear(); w.ask("r", "p", use="small"); check(used == [w.MODELS[-1]], "simple looks go to the small model first"); w._post = post
 w.FULL.clear(); w.CLAUDE_KEY = "CK" * 12; used.clear(); say = []
 def claude(*a):
     x = say.pop(0)
@@ -74,7 +84,12 @@ def asked():
 check(asked()[0] == {"b": 2} and not used, "Claude writes when its key is there"); say += ["no", "{}"]; check(asked()[0] == {} and not used, "asks Claude again after a broken answer")
 say += [RuntimeError("no credit for " + w.CLAUDE_KEY)]; k = w.CLAUDE_KEY; a, o = asked(); check(a == {"a": 1} and used and k not in o and "no credit" not in o and not w.CLAUDE_KEY, "the free model takes over when Claude fails, and the reason stays out of the public log")
 w.CLAUDE_KEY = k; w.spent[0] = 9; a, o = asked(); check(a == {"a": 1} and "spending limit" in o, "the free model takes over at the spending limit"); w.spent[0] = 0
-R0 = [draft(), {"must_fix": ["line 2: overstated"]}, draft(), {"must_fix": [], "summary": "fine"}]; w.ask = lambda *a, **k: R0.pop(0)
+OK = lambda bad={}, skip=(): {"lines": [{"line": i, "verdict": "stronger" if i in bad else "ok", "why": bad.get(i, "")} for i in range(14) if i not in skip], "must_fix": [], "summary": "fine"}
+R0 = [draft(), OK({2: "overstated"}), draft(), OK()]; asks = []; w.ask = lambda *a, **k: (asks.append((a[1], k.get("use"))), R0.pop(0))[1]
 with contextlib.redirect_stdout(io.StringIO()): d = w.write(S0)
+check("line 2: overstated" in asks[2][0] and {u for _, u in asks} == {"good"}, "the reviewer's complaint goes back to the writer, and the small model does neither job")
+R0 = [OK(skip=(5,)), OK(skip=(5,))]; check(w.review("x", 14, S0)[0] == ["the fact check was incomplete"], "a fact check that skips a line does not count"); R0 = []
+f = F(); f["shots"][2] = dict(type="document", source="Cyber News", date="Dec 2024", title=["Robot folds", "3,294 boxes"], **{"from": 2}); w.real_papers(f, S0, "2026-12-30"); check((f["shots"][2]["source"], f["shots"][2]["date"]) == ("Alpha News", "Dec 2026"), "a page on screen gets its real outlet and date")
+f["shots"][3] = dict(type="calendar", month="DEC", days=["24"], **{"from": 3}); check("date is not in the story" in str(w.film_faults(f, draft(), S0)), "catches an invented date on screen"); check("Alpha News" in w.words_on(f)[2] and w.words_on(f)[4] == "no words", "lists the words on screen for the fact check")
 check(d and d["review"] == "fine" and not R0, "a draft the reviewer rejects is written again"); os.makedirs(f"{R}/engine/stories", exist_ok=True); sid = w.save(d, S0, {"age_hours": 5}); fx = common.load(f"{common.STORIES}/{sid}/facts.json"); check(sid == f"{day}-box-robots" and cloud.safe(sid) and fx["claims"][0]["source_ids"] == ["s0", "s1"] and "3,294" in fx["claims"][0]["evidence"] and fx["sources"][0]["publisher"] == "Alpha News", "saves the story in the form the quality gate reads")
 print(f"\n{n} checks, " + ("all passed" if not bad else f"{bad} FAILED")); sys.exit(bool(bad))
