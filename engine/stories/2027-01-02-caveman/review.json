@@ -1,0 +1,7 @@
+{
+ "verdict": "pass",
+ "summary": "Every line, the caption and the words on screen were checked against GitHub, JetBrains and Anthropic by a fresh reviewer. All corrections were made.",
+ "at": "2027-01-02T16:07:19+01:00",
+ "script_sha": "ad99191d2af4abdd6637f86bd9d5a206636898783a335e7f7011d38babcc2648",
+ "caption_sha": "c83514797e12d426fd9a73aba594ba0bdeffd5e1f4d570dc7d5593d1034b62dc"
+}

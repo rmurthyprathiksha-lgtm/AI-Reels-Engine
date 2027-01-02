@@ -1,0 +1,15 @@
+Follow for one free AI tool a day.
+
+Caveman is a free tool on GitHub that makes Claude and other coding agents answer in far fewer words. More than 130,000 people have starred it.
+
+In the project's own example, a 63 token answer shrinks to 20, and the fix stays the same.
+
+The honest part: it was advertised as saving 65%, a figure for chat answers. JetBrains tried it on real coding tasks and measured 8.5% fewer output tokens, with the tool switched on for every reply and an earlier version. They found no measurable drop in quality. The project now shows that result on its own page.
+
+To find it, search "caveman" on GitHub.
+
+Sources: GitHub, JetBrains and Anthropic.
+
+This reel is AI generated.
+
+#claudeai #github #aitools

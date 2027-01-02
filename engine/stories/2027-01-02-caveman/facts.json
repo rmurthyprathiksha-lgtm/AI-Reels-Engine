@@ -1,0 +1,133 @@
+{
+ "topic": "Caveman, a free GitHub tool that makes Claude answer in fewer words, and what JetBrains measured",
+ "news_date": "2027-01-02",
+ "evergreen": true,
+ "private_person": false,
+ "accuses_named_person": false,
+ "sources": [
+  {
+   "id": "gh",
+   "publisher": "GitHub",
+   "url": "https://github.com/JuliusBrussee/caveman",
+   "read": true
+  },
+  {
+   "id": "jb",
+   "publisher": "JetBrains",
+   "url": "https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/",
+   "read": true
+  },
+  {
+   "id": "an",
+   "publisher": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/about-claude/glossary",
+   "read": true,
+   "background": true
+  },
+  {
+   "id": "ap",
+   "publisher": "Anthropic",
+   "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+   "read": true,
+   "background": true
+  }
+ ],
+ "claims": [
+  {
+   "line": 0,
+   "source_ids": [
+    "gh",
+    "jb"
+   ],
+   "evidence": "README: a skill that makes coding agents such as Claude answer in a caveman voice. JetBrains: 'forced-arm transcripts are unmistakably caveman'"
+  },
+  {
+   "line": 1,
+   "source_ids": [
+    "gh"
+   ],
+   "evidence": "GitHub API on 2 January 2027: 130,017 stars, so more than 130,000"
+  },
+  {
+   "line": 2,
+   "source_ids": [
+    "an",
+    "ap"
+   ],
+   "evidence": "Glossary: 'Tokens are the smallest individual units of a language model, and can correspond to words, subwords, characters'. The pricing page lists prices per million tokens for developers"
+  },
+  {
+   "line": 3,
+   "source_ids": [
+    "gh"
+   ],
+   "evidence": "README example: 'Normal agent, 63 tokens', with the full answer shown on screen"
+  },
+  {
+   "line": 4,
+   "source_ids": [
+    "gh"
+   ],
+   "evidence": "README example: 'Caveman agent, 20 tokens' and 'Same fix. 63 token become 20.'"
+  },
+  {
+   "line": 5,
+   "source_ids": [
+    "gh"
+   ],
+   "evidence": "README table: /ultracave, 'Inline object prop, new ref, re-render. useMemo.', 14 tokens"
+  },
+  {
+   "line": 6,
+   "source_ids": [
+    "gh",
+    "jb"
+   ],
+   "evidence": "README: 'Code, commands, paths, and error messages untouched, character for character'. JetBrains: 'code artifacts stay untouched and normal'"
+  },
+  {
+   "line": 8,
+   "source_ids": [
+    "jb"
+   ],
+   "evidence": "JetBrains: 'Advertised saving: 65%.' and 'The advertised 65% belongs to chat-style Q&A, not to coding agents.'"
+  },
+  {
+   "line": 9,
+   "source_ids": [
+    "jb",
+    "gh"
+   ],
+   "main": true,
+   "evidence": "JetBrains: 'Measured saving: 8.5%', output tokens on real agentic tasks with the skill forced on, 'every number below is the skill's best case'. The README repeats it: 86 real coding tasks, '8.5% fewer output tokens'"
+  },
+  {
+   "line": 10,
+   "source_ids": [
+    "jb",
+    "gh"
+   ],
+   "evidence": "JetBrains: '8 tasks better, 10 worse, 64 tied', 82 paired tasks, p = 0.82, 'no detectable degradation'. README: 'No measurable quality loss'"
+  },
+  {
+   "line": 11,
+   "source_ids": [
+    "gh"
+   ],
+   "evidence": "README: install with 'npx skills add JuliusBrussee/caveman -g'. License Apache 2.0, so free and open source"
+  },
+  {
+   "line": 12,
+   "source_ids": [
+    "gh"
+   ],
+   "evidence": "The project is github.com/JuliusBrussee/caveman"
+  }
+ ],
+ "no_claim_lines": [
+  7,
+  13,
+  14
+ ],
+ "kind": "tool"
+}

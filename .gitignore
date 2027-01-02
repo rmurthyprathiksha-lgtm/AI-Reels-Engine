@@ -20,6 +20,7 @@ system/stats.jsonl
 system/inbox.json
 system/replies.json
 system/candidates.json
+system/tools.json
 system/reach_posts.json
 system/drafts.json
 system/notes.md

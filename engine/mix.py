@@ -57,6 +57,13 @@ for s in F["shots"]:
     elif k == "badge" and on: put(fx, tick(), on[0] + .1, .6); [put(fx, beep(m, .11), on[0] + .15 + i * .12, .13) for i, m in enumerate((76, 83))]
     elif k in ("robot", "swarm"): [put(fx, beep(m, .07), a + .12 + i * .08, .07) for i, m in enumerate((84, 91, 88))]; [put(fx, boom(.8), x, .4) for x in on[:1]]
     elif k == "questions": [put(fx, bell(62 + i, .9), a + i * .2, .14) for i in range(s.get("count", 3))]
+    elif k in ("terminal", "search"): [put(fx, tick(), on[0] + i * .06, .22) for i in range(8 if k == "search" else 15)] if on else None; [(put(fx, beep(79, .09), x, .12), put(fx, beep(86, .13), x + .09, .12)) for x in on[1:2]]
+    elif k in ("list", "receipt"): [(put(fx, popp(), x, .3), put(fx, tick(), x + .08, .35)) for x in on]
+    elif k == "tiles": [put(fx, popp(), x + i * .07, .14) for x in on for i in range(6)]
+    elif k in ("versus", "chips", "answer"): [put(fx, popp(), x + .02, .38) for x in on]
+    elif k == "repo" and on: [put(fx, tick(), on[0] - .7 + i * .05, .18) for i in range(14)]; put(fx, bell(83, 1.1), on[0] + .1, .16)
+    elif k == "follow" and on: put(fx, tick(), on[0], .6); [put(fx, bell(m, 1), on[0] + .12 + i * .09, .13) for i, m in enumerate((76, 79, 84))]
+    elif k == "hero" and on: put(fx, popp(), on[0], .4); put(fx, boom(.8), on[0] + .38, .35)
     elif on: put(fx, boom(.9), on[0], .32)
 
 f = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{story}/voice/narration.wav", "-ar", str(SR), "-ac", "1", "-af", "highpass=f=75,acompressor=threshold=-20dB:ratio=3:attack=6:release=120,equalizer=f=3500:t=q:w=1.2:g=2.5", "-f", "f64le", "-"], capture_output=True, check=True)

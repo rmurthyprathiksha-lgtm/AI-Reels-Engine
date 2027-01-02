@@ -23,7 +23,8 @@ for i, l in enumerate(lines):
     need(i in covered, f'line {i} is neither sourced nor marked as no claim: "{l}"'); ev = " ".join(c.get("evidence", "") for c in facts["claims"] if c["line"] == i); miss = nums(l) - nums(ev)
     if i in covered: need(not miss, f"line {i}: number {sorted(miss)} is not in its evidence")
 main = next((c for c in facts["claims"] if c.get("main")), None)
-if need(main, "no claim is marked main"): need(len({dom(src[i]["url"]) for i in main["source_ids"] if i in src}) >= 2, "the main claim needs two different outlets")
+tool = facts.get("kind") == "tool"  # a reel about one GitHub project: its own page is the proof that it exists and what its makers say
+if need(main, "no claim is marked main"): need(tool and any(src[i]["url"].startswith("https://github.com/") for i in main["source_ids"] if i in src) or len({dom(src[i]["url"]) for i in main["source_ids"] if i in src}) >= 2, "the main claim needs two different outlets")
 need(all(s.get("read") for s in facts["sources"]), "a source was listed but not opened")
 def alive(u):
     try:
@@ -35,13 +36,14 @@ with cf.ThreadPoolExecutor(8) as ex:
 need(rev.get("verdict") == "pass" and rev.get("script_sha") == sha(f"{S}/script.txt") and rev.get("caption_sha") == sha(f"{S}/caption.txt"), "the independent fact review is missing, failed, or is for an older script or caption")
 
 # 2. not a repeat, not stale
+mine = {s["url"] for s in src.values() if not s.get("background")}  # "background": a page that only explains a word, such as a glossary
 if facts.get("evergreen") is not True:
     d = dt.date.fromisoformat(facts["news_date"]); need((now().date() - d).days <= 4, f"news is from {d}, too old to post as news")
-for e in ledger("posted"): need(e.get("story") != sid and not (set(e.get("urls", [])) & {s["url"] for s in src.values()}), f"already covered in {e.get('story')}")
+for e in ledger("posted"): need(e.get("story") != sid and not (set(e.get("urls", [])) & mine), f"already covered in {e.get('story')}")
 
 import glob
 for p in glob.glob(f"{STORIES}/*/posted.json"):  # what the cloud posted
-    o = os.path.basename(os.path.dirname(p)); need(o == sid or not ({s["url"] for s in load(f"{os.path.dirname(p)}/facts.json", {"sources": []})["sources"]} & {s["url"] for s in src.values()}), f"already covered in {o}")
+    o = os.path.basename(os.path.dirname(p)); need(o == sid or not ({s["url"] for s in load(f"{os.path.dirname(p)}/facts.json", {"sources": []})["sources"]} & mine), f"already covered in {o}")
 
 # 3. words we never post
 all_text = script + "\n" + cap

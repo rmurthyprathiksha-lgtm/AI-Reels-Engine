@@ -1,0 +1,245 @@
+{
+ "theme": "sun",
+ "music": "playful",
+ "cast": {
+  "costume": "caveman",
+  "color": "amber",
+  "shirt": "ice"
+ },
+ "shots": [
+  {
+   "type": "hero",
+   "from": 0,
+   "set": "cave",
+   "say": "Me fix bug.",
+   "on": [
+    "caveman"
+   ],
+   "labels": [
+    {
+     "text": "Claude,<br><b>but caveman</b>",
+     "style": "title"
+    }
+   ]
+  },
+  {
+   "type": "repo",
+   "from": 1,
+   "owner": "JuliusBrussee",
+   "name": "caveman",
+   "about": "why use many token when few token do trick",
+   "stars": 130017,
+   "on": [
+    "starred"
+   ],
+   "pose": [
+    "point",
+    "wow"
+   ]
+  },
+  {
+   "type": "chips",
+   "from": 2,
+   "head": "Illustration: words into tokens",
+   "text": "The reason your comp|onent is re|-|rend|ering",
+   "on": [
+    "pieces"
+   ],
+   "pose": [
+    "think",
+    "point"
+   ]
+  },
+  {
+   "type": "versus",
+   "from": 3,
+   "to": 4,
+   "unit": "tokens",
+   "on": [
+    "63",
+    "20"
+   ],
+   "pose": [
+    "shrug",
+    "point",
+    "up"
+   ],
+   "long": {
+    "name": "Normal answer",
+    "value": 63,
+    "text": "The reason your React component is re-rendering is likely because you're creating a new object reference on each render cycle. When you pass an inline object as a prop, React's shallow comparison sees it as a different object every time, which triggers a re-render. I'd recommend using useMemo to memoize the object."
+   },
+   "short": {
+    "name": "Caveman answer",
+    "value": 20,
+    "text": "New object ref each render, so React re-renders. Wrap the prop in useMemo."
+   }
+  },
+  {
+   "type": "answer",
+   "from": 5,
+   "who": "Ultracave mode",
+   "ask": "Why does this re-render?",
+   "answer": "Inline object prop, new ref, re-render. useMemo.",
+   "on": [
+    "14"
+   ],
+   "pose": [
+    "point",
+    "wow"
+   ],
+   "badge": "14 tokens"
+  },
+  {
+   "type": "list",
+   "from": 6,
+   "head": "What stays the same?",
+   "items": [
+    "Code",
+    "Commands",
+    "Error messages",
+    "Chatter"
+   ],
+   "marks": [
+    "check",
+    "check",
+    "check",
+    "cross"
+   ],
+   "on": [
+    "code",
+    "stays",
+    "same",
+    "chatter"
+   ],
+   "pose": [
+    "point"
+   ]
+  },
+  {
+   "type": "face",
+   "from": 7,
+   "word": "THE CATCH",
+   "mood": "hmm",
+   "pose": [
+    "think"
+   ],
+   "on": [
+    "catch"
+   ],
+   "look": "grape"
+  },
+  {
+   "type": "meter",
+   "from": 8,
+   "to": 9,
+   "head": "Output tokens saved",
+   "max": 100,
+   "items": [
+    {
+     "label": "Advertised (chat answers)",
+     "value": 65,
+     "show": "65%",
+     "color": "amber"
+    },
+    {
+     "label": "Measured by JetBrains (coding)",
+     "value": 8.5,
+     "show": "8.5%",
+     "color": "red"
+    }
+   ],
+   "note": "JetBrains test, July 2026, earlier version",
+   "on": [
+    "65",
+    "8.5"
+   ],
+   "pose": [
+    "point",
+    "point",
+    "shrug"
+   ],
+   "look": "grape"
+  },
+  {
+   "type": "tiles",
+   "from": 10,
+   "head": "82 tasks, with and without caveman",
+   "groups": [
+    {
+     "n": 64,
+     "label": "same",
+     "color": "mint"
+    },
+    {
+     "n": 8,
+     "label": "better",
+     "color": "ice"
+    },
+    {
+     "n": 10,
+     "label": "worse",
+     "color": "red"
+    }
+   ],
+   "note": "JetBrains: no detectable quality drop",
+   "on": [
+    "good",
+    "found",
+    "drop"
+   ],
+   "pose": [
+    "open",
+    "point"
+   ],
+   "look": "grape"
+  },
+  {
+   "type": "terminal",
+   "from": 11,
+   "command": "npx skills add JuliusBrussee/caveman -g",
+   "lines": [
+    "Free and open source"
+   ],
+   "on": [
+    0.15,
+    "line"
+   ],
+   "pose": [
+    "point",
+    "up"
+   ]
+  },
+  {
+   "type": "search",
+   "from": 12,
+   "query": "caveman",
+   "owner": "JuliusBrussee",
+   "name": "caveman",
+   "about": "why use many token when few token do trick",
+   "on": [
+    "search",
+    "github"
+   ],
+   "pose": [
+    "point"
+   ]
+  },
+  {
+   "type": "follow",
+   "from": 13,
+   "on": [
+    "follow"
+   ]
+  },
+  {
+   "type": "hero",
+   "from": 14,
+   "set": "cave",
+   "say": "Few do trick.",
+   "on": [
+    "few"
+   ]
+  }
+ ]
+}

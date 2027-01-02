@@ -31,7 +31,7 @@ jobs:
           python3 -m venv ~/ai && ~/ai/bin/pip install -q -r "$GITHUB_WORKSPACE/engine/requirements-writer.txt"
       - id: pick
         env: { EVENT: "${{ github.event_name }}", CLOCK: "${{ github.event_name == 'schedule' || inputs.clock }}", JOB: "${{ inputs.trial && 'trial' || 'pick' }}", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
-        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; elif [ "$CLOCK" = true ] && [ "$LIVE" != yes ]; then echo "::notice::the timer works ($EVENT), LIVE is not yes, nothing made or posted"; else ~/ai/bin/python system/cloud.py "$JOB"; fi
+        run: if [ "$EVENT" = push ]; then echo "story=2027-01-02-caveman" >> "$GITHUB_OUTPUT"; elif [ "$CLOCK" = true ] && [ "$LIVE" != yes ]; then echo "::notice::the timer works ($EVENT), LIVE is not yes, nothing made or posted"; else ~/ai/bin/python system/cloud.py "$JOB"; fi
       - if: steps.pick.outputs.story
         uses: actions/upload-artifact@v4
         with: { name: story, path: "engine/stories/${{ steps.pick.outputs.story }}", retention-days: 5 }

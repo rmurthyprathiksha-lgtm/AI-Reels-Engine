@@ -1,0 +1,15 @@
+This free tool makes Claude talk like a caveman.
+And 130,000 people starred it on GitHub.
+Why? AI companies bill developers by the token, little pieces of words.
+In the project's example, a normal answer takes 63 tokens.
+Caveman mode needs only 20. Same fix.
+And ultracave mode? Just 14.
+Your code stays exactly the same. Only the chatter goes.
+But here's the catch.
+It was advertised as saving 65%, but that's for chat answers.
+On real coding tasks, JetBrains measured 8.5% fewer output tokens, at best.
+The good news? They found no measurable drop in quality.
+It's free, and it installs with one line.
+Just search Caveman on GitHub.
+Follow for one free AI tool a day.
+Why use many word, when few do trick?
