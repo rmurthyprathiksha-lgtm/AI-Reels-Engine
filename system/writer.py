@@ -251,3 +251,4 @@ def main():
 if __name__ == "__main__":
     try: main()
     except Stop as e: print("::warning::writer:", e); sys.exit(3)
+    finally: print(f"::notice::writer: {calls[0]} questions, Claude cost about {spent[0]:.2f} dollars")
