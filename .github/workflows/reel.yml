@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       trial: { description: "Trial: make a reel but do not post it", type: boolean, default: true }
+      clock: { description: "Started by the alarm clock (system/clock.gs). Leave this off", type: boolean, default: false }
   push: # a change to the engine is tested on a story that exists. This never sends anything.
     branches: [main]
     paths: ["engine/*", "engine/lib/**", "system/*.py", ".github/workflows/reel.yml"]
@@ -29,8 +30,8 @@ jobs:
           (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)) & cd engine && npm ci --ignore-scripts --no-audit --no-fund --silent && node node_modules/esbuild/install.js; wait; command -v ffmpeg google-chrome
           python3 -m venv ~/ai && ~/ai/bin/pip install -q -r "$GITHUB_WORKSPACE/engine/requirements-writer.txt"
       - id: pick
-        env: { EVENT: "${{ github.event_name }}", JOB: "${{ inputs.trial && 'trial' || 'pick' }}", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
-        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; elif [ "$EVENT" = schedule ] && [ "$LIVE" != yes ]; then echo "::notice::the timer works, LIVE is not yes, nothing made or posted"; else ~/ai/bin/python system/cloud.py "$JOB"; fi
+        env: { EVENT: "${{ github.event_name }}", CLOCK: "${{ github.event_name == 'schedule' || inputs.clock }}", JOB: "${{ inputs.trial && 'trial' || 'pick' }}", ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: if [ "$EVENT" = push ]; then echo "story=2026-12-30-umber-finch" >> "$GITHUB_OUTPUT"; elif [ "$CLOCK" = true ] && [ "$LIVE" != yes ]; then echo "::notice::the timer works ($EVENT), LIVE is not yes, nothing made or posted"; else ~/ai/bin/python system/cloud.py "$JOB"; fi
       - if: steps.pick.outputs.story
         uses: actions/upload-artifact@v4
         with: { name: story, path: "engine/stories/${{ steps.pick.outputs.story }}", retention-days: 5 }

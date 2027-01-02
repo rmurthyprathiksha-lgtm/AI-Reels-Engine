@@ -11,7 +11,7 @@
 
 **The switch:** `LIVE` near the top of `reel.yml`. While it is "no", the timer only reports that it started and nothing is made or posted. Set it to "yes" once a trial reel is approved and nothing else posts to the same channel.
 
-It starts at about 6:41 Paris time in winter and tries again six times until about 14:41. When the day's Short is up, later runs stop at once. If no story passes by the last run, a story called `backup-NN-name` in `engine/stories/` is used, if there is one.
+**The clock:** `system/clock.gs` runs in Google Apps Script, in the owner's personal Google account, and starts the run between 6:00 and 7:00 Paris time, with two more tries from 9:00 and 13:00. GitHub's own timer stays on as a backup, because it often starts hours late. When the day's Short is up, later runs stop at once. If no story passes by the last run, a story called `backup-NN-name` in `engine/stories/` is used, if there is one.
 
 ## Set up once
 
