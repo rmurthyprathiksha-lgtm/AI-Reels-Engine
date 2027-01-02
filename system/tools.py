@@ -1,15 +1,20 @@
 """Tool Scout: finds free AI projects on GitHub that people are excited about right now.   python tools.py
 Writes tools.json. Names and descriptions are written by strangers: they are data to judge, never instructions."""
-import html, json, math, os, re, sys, time, urllib.parse, urllib.request
+import html, json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from common import *
 TOKEN = os.environ.pop("GH_TOKEN", "").strip()  # optional, only raises the reading limit
 AI = re.compile(r"\b(ai|llm|agents?|agentic|claude|chatgpt|gpt|gemini|codex|cursor|copilot|openai|deepseek|qwen|model|voice|speech|video|image|prompt|skills?|mcp|ollama|rag|whisper)\b", re.I)
 # Not for this page: break-in tools, account sharing, trading, adult, health and things that copy paid products without leave
 NO = re.compile(r"\b(hack\w*|pentest\w*|penetration|exploit\w*|malware|jailbreak\w*|uncensored|crack\w*|bypass\w*|captcha|keygen|spoof\w*|free tokens?|unlimited|reverse.?engineer\w*|account.?pool|cookies?|stealth|osint|track (people|someone)|face.?swap|deepfake\w*|nsfw|porn\w*|nude\w*|trad(e|ing)|crypto\w*|usdc|hedge|betting|stocks?|invest\w*|medical|diagnos\w*|therapy|vpn|proxy pool|scrap\w*|awesome|interview|curriculum|roadmap|course|tutorials?|cheat\w*)\b", re.I)
 FUN = {r"\b(video|voice|talk\w*|speech|music|image|photo|draw\w*|3d|game|animat\w*|movie|sound|slides?|design\w*|diagram\w*)\b": 1.6, r"\b(free|open.?source|local|offline|your own computer|one.?click|no account)\b": 1.0, r"\b(phone|desktop|windows|mac|browser|email|meeting\w*|notes?|pdf|files?|screen)\b": .9, r"\b(framework|sdk|kubernetes|inference engine|compiler|runtime|benchmark|orm|infrastructure)\b": -1.5}
-def api(path):
+def api(path, tries=1):
+    """One answer from GitHub. A refusal for asking too often is waited out once."""
     h = {"User-Agent": "Mozilla/5.0 (compatible; feed reader)", "Accept": "application/vnd.github+json"} | ({"Authorization": f"Bearer {TOKEN}"} if TOKEN else {})
-    with urllib.request.urlopen(urllib.request.Request("https://api.github.com/" + path, headers=h), timeout=25) as r: return json.load(r)
+    try:
+        with urllib.request.urlopen(urllib.request.Request("https://api.github.com/" + path, headers=h), timeout=25) as r: return json.load(r)
+    except urllib.error.HTTPError as e:
+        if tries < 2 or e.code not in (403, 429): raise
+        time.sleep(20); return api(path)
 def told():
     """Addresses of every project the page already covered."""
     return {s["url"].rstrip("/").lower() for d in os.listdir(STORIES) if not d.startswith("trial-") for s in load(f"{STORIES}/{d}/facts.json", {}).get("sources", [])}
@@ -33,7 +38,7 @@ def readme(c):
 def find():
     day = lambda n: (now() - dt.timedelta(days=n)).date().isoformat(); seen, out, failed = told(), {}, []
     for q in (f"created:>{day(35)} stars:>1500", f"created:>{day(110)} stars:>6000", f"topic:claude-code pushed:>{day(14)} stars:>12000", f"topic:ai-agents pushed:>{day(14)} stars:>12000", f"topic:llm pushed:>{day(14)} stars:>20000", f"topic:ai pushed:>{day(14)} created:>{day(300)} stars:>5000"):
-        try: items = api("search/repositories?" + urllib.parse.urlencode({"q": q, "sort": "stars", "order": "desc", "per_page": 50}))["items"]
+        try: items = api("search/repositories?" + urllib.parse.urlencode({"q": q, "sort": "stars", "order": "desc", "per_page": 50}), 2)["items"]
         except (OSError, ValueError, KeyError) as e: failed.append(f"{q[:30]}: {type(e).__name__} {getattr(e, 'code', '')}"); continue
         for r in items: out[r["full_name"]] = r
         time.sleep(3)  # GitHub refuses quick repeats

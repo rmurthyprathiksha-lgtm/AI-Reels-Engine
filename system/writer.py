@@ -258,7 +258,7 @@ def save(d, S, c):
 def main():
     import shutil
     if not KEY and not CLAUDE_KEY: raise Stop("NOT CONNECTED: the secrets ANTHROPIC_API_KEY and GEMINI_API_KEY are both missing")
-    for x in ("tools.py", "scout.py"): subprocess.run([sys.executable, f"{SYS}/{x}"], cwd=SYS)
+    subprocess.run([sys.executable, f"{SYS}/tools.py"], cwd=SYS, env={**os.environ, "GH_TOKEN": tools.TOKEN}); subprocess.run([sys.executable, f"{SYS}/scout.py"], cwd=SYS)
     past = [load(f"{STORIES}/{s}/facts.json", {}).get("topic", "") for s in sorted(os.listdir(STORIES))][-30:]
     C = load(f"{SYS}/tools.json", {"candidates": []})["candidates"][:24]; C += [c for c in load(f"{SYS}/candidates.json", {"candidates": []})["candidates"] if c["why"]["sensitive"] == 0 and c["why"]["repeat"] == 0 and re.search(r"\b(launch\w*|releas\w*|new (feature|app|tool|mode)|now (lets|can)|free|open.?source)\b", c["title"], re.I)][:8]
     if not C: raise Stop("found no tools today")
