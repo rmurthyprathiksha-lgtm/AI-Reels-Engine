@@ -12,7 +12,7 @@ on:
     paths: ["engine/*", "engine/lib/**", "system/*.py", ".github/workflows/reel.yml"]
 permissions: {}
 concurrency: { group: "reel-${{ github.event_name == 'push' && github.sha || 'daily' }}" }
-env: { TZ: Europe/Paris, PYTHONUTF8: "1", LIVE: "no" } # LIVE "no": the timer only reports that it started. "yes": it makes and posts the day's reel.
+env: { TZ: Europe/Paris, PYTHONUTF8: "1", PYTHONUNBUFFERED: "1", LIVE: "no" } # LIVE "no": the timer only reports that it started. "yes": it makes and posts the day's reel.
 jobs:
   write: # finds, writes and checks the story. It can read the AI keys and nothing else.
     runs-on: ubuntu-latest
